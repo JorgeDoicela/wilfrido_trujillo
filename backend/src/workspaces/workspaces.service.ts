@@ -49,7 +49,7 @@ export class WorkspacesService implements OnApplicationBootstrap {
         },
         {
           title: 'Conferencia: Inteligencia Artificial y Soberanía',
-          description: 'Taller magistral sobre soberanía tecnológica, agentes de IA locales y desarrollo de software moderno.',
+          description: 'Taller sobre soberanía tecnológica, agentes de IA locales y desarrollo de software moderno.',
           type: WorkspaceType.EVENTO,
           accessCode: 'CONF-IA',
           inductionVideoUrl: null,

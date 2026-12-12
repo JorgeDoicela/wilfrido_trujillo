@@ -1,125 +1,86 @@
 @import "tailwindcss";
+@import "./styles/tokens.css";
 
-@theme {
-  --font-sans: 'Montserrat', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --color-glass-blue: #1C2451;
-  --color-glass-grey: #F0F0F3;
-  --color-glass-black: #33383D;
-  --color-glass-dark-grey: #C4C4C4;
-  --color-glass-white: #FFFFFF;
+/* ==========================================================================
+   TIPOGRAFÍA LOCAL OFL-1.1: GOOGLE SANS (Variable 400-700, Self-Hosted)
+   Licencia incluida en /public/fonts/google-sans/OFL.txt
+   ========================================================================== */
+
+@font-face {
+  font-family: 'Google Sans';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('/fonts/google-sans/google-sans-latin-ext-wght-normal.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: 'Google Sans';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('/fonts/google-sans/google-sans-latin-wght-normal.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'Google Sans';
+  font-style: italic;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('/fonts/google-sans/google-sans-latin-ext-wght-italic.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: 'Google Sans';
+  font-style: italic;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('/fonts/google-sans/google-sans-latin-wght-italic.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
 @layer base {
-  :root {
-    /* ==========================================================================
-       SISTEMA DE DISEÑO GLASSMORPHISM PURO // PALETA OFICIAL CANÓNICA FIGMA
-       Colores base inmutables:
-       - Blue:      #1C2451 (Canvas profundo / tono base)
-       - Grey:      #F0F0F3 (Texto legible / superficies claras)
-       - Black:     #33383D (Carbón / backing de alto contraste)
-       - Dark Grey: #C4C4C4 (Metadatos / bordes secundarios / etiquetas)
-       - White:     #FFFFFF (Titulares / reflejos especulares / bordes de luz)
-       ========================================================================== */
-    font-family: 'Montserrat', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-
-    /* Tokens Canónicos */
-    --color-blue: #1C2451;
-    --color-grey: #F0F0F3;
-    --color-black: #33383D;
-    --color-dark-grey: #C4C4C4;
-    --color-white: #FFFFFF;
-
-    /* Superficies Vidriadas (Pure Glassmorphism) */
-    --bg-canvas: #1C2451;
-    --bg-glass-card: linear-gradient(135deg, rgba(255, 255, 255, 0.10) 0%, rgba(255, 255, 255, 0.03) 100%);
-    --bg-glass-card-hover: linear-gradient(135deg, rgba(255, 255, 255, 0.15) 0%, rgba(255, 255, 255, 0.05) 100%);
-    --bg-glass-nav: rgba(28, 36, 81, 0.68);
-    --bg-glass-sidebar: rgba(28, 36, 81, 0.52);
-    --bg-glass-modal: rgba(28, 36, 81, 0.88);
-    --bg-glass-input: rgba(255, 255, 255, 0.08);
-
-    /* Bordes y Reflejos Especulares (Specular Highlights) */
-    --border-glass-subtle: rgba(255, 255, 255, 0.10);
-    --border-glass-default: rgba(255, 255, 255, 0.18);
-    --border-glass-top: rgba(255, 255, 255, 0.38);
-    --border-glass-highlight: rgba(255, 255, 255, 0.32);
-    --border-glass-focus: rgba(255, 255, 255, 0.60);
-
-    /* Tipografía */
-    --text-primary: #FFFFFF;
-    --text-secondary: #F0F0F3;
-    --text-muted: #C4C4C4;
-    --text-dark: #33383D;
-
-    /* Botones y Acciones en Cápsula (Pill Glass Buttons) */
-    --glass-btn-primary-bg: linear-gradient(135deg, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0.10) 100%);
-    --glass-btn-primary-hover: linear-gradient(135deg, rgba(255, 255, 255, 0.40) 0%, rgba(255, 255, 255, 0.16) 100%);
-    --glass-btn-primary-border: rgba(255, 255, 255, 0.45);
-    --glass-btn-primary-border-top: rgba(255, 255, 255, 0.80);
-
-    /* Estados Semánticos Vidriados */
-    --state-success: #34d399;
-    --state-success-bg: rgba(52, 211, 153, 0.14);
-    --state-success-border: rgba(52, 211, 153, 0.35);
-
-    --state-warning: #fbbf24;
-    --state-warning-bg: rgba(251, 191, 36, 0.14);
-    --state-warning-border: rgba(251, 191, 36, 0.35);
-
-    --state-danger: #f87171;
-    --state-danger-bg: rgba(248, 113, 113, 0.14);
-    --state-danger-border: rgba(248, 113, 113, 0.35);
-
-    --state-info: #60a5fa;
-    --state-info-bg: rgba(96, 165, 250, 0.14);
-    --state-info-border: rgba(96, 165, 250, 0.35);
-
-    /* Radios Ergonómicos Glassmorphism Puro */
-    --radius-sm: 8px;
-    --radius-md: 14px;
-    --radius-lg: 18px;
-    --radius-xl: 24px;
-    --radius-2xl: 32px;
-    --radius-pill: 9999px;
-
-    /* Sombras y Luces Especulares */
-    --shadow-glass: 0 20px 50px -10px rgba(0, 0, 0, 0.50);
-    --shadow-glass-hover: 0 26px 60px -10px rgba(0, 0, 0, 0.60);
-    --shadow-glass-modal: 0 35px 90px rgba(0, 0, 0, 0.75);
-    --shadow-specular: inset 0 1px 1px 0 rgba(255, 255, 255, 0.45);
-    --shadow-inner-glow: inset 0 0 16px 0 rgba(255, 255, 255, 0.03);
-  }
-
   body {
     min-height: 100vh;
     background-color: var(--color-blue);
     color: var(--text-secondary);
-    font-family: 'Montserrat', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     margin: 0;
     padding: 0;
     position: relative;
-    overflow-x: hidden;
+    overflow-x: clip;
   }
 
-  /* Scrollbar fina de cristal translúcido */
+  /* Scrollbar nativa delgada de respaldo */
   ::-webkit-scrollbar {
-    width: 7px;
-    height: 7px;
+    width: 5px;
+    height: 5px;
   }
   ::-webkit-scrollbar-track {
     background: transparent;
   }
   ::-webkit-scrollbar-thumb {
-    background: rgba(255, 255, 255, 0.22);
+    background: rgba(255, 255, 255, 0.2);
     border-radius: var(--radius-pill);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
-    border: 1px solid rgba(255, 255, 255, 0.1);
   }
   ::-webkit-scrollbar-thumb:hover {
-    background: rgba(255, 255, 255, 0.38);
+    background: rgba(255, 255, 255, 0.36);
+  }
+
+  /* Oculta scrollbar nativa cuando se monta <GlassScrollbar /> */
+  .no-native-scrollbar {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  .no-native-scrollbar::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
   }
 }
 
@@ -527,5 +488,120 @@
     border-radius: var(--radius-xl);
     box-shadow: var(--shadow-glass-modal), var(--shadow-specular);
     color: var(--text-secondary);
+  }
+
+  /* ==========================================================================
+     LANDING EDITORIAL NOIR + GLASSMORPHISM PURO
+     ========================================================================== */
+
+  .landing-root {
+    background-color: var(--color-surface-noir);
+    color: var(--color-ink-primary);
+    font-family: var(--font-sans);
+  }
+
+  .landing-hero-eyebrow {
+    color: var(--color-brand);
+    font-size: var(--type-eyebrow-size);
+    font-weight: 500;
+    letter-spacing: var(--type-hero-tracking);
+    line-height: 1;
+    margin: 0;
+  }
+
+  .landing-hero-title {
+    color: var(--color-ink-primary);
+    font-size: var(--type-hero-size);
+    font-weight: 400;
+    letter-spacing: var(--type-hero-tracking);
+    line-height: 1.52;
+    max-width: 1120px;
+    text-wrap: balance;
+    margin: 0;
+  }
+
+  .landing-section-body {
+    color: var(--color-ink-muted);
+    max-width: 600px;
+    font-size: var(--type-body-size);
+    font-weight: 400;
+    line-height: 1.45;
+    margin: 0;
+  }
+
+  @media (width <= 1024.98px) {
+    .landing-hero-eyebrow {
+      font-size: var(--type-eyebrow-size-sm);
+    }
+
+    .landing-hero-title {
+      font-size: var(--type-hero-size-sm);
+      line-height: 1.48;
+    }
+  }
+
+  .landing-nav {
+    height: var(--nav-height);
+    background: var(--landing-nav-bg);
+    backdrop-filter: blur(22px) saturate(160%);
+    -webkit-backdrop-filter: blur(22px) saturate(160%);
+    border-bottom: 1px solid var(--landing-nav-border);
+  }
+
+  .landing-glass-panel {
+    background: var(--landing-panel-bg);
+    backdrop-filter: blur(28px) saturate(165%);
+    -webkit-backdrop-filter: blur(28px) saturate(165%);
+    border: 1px solid var(--landing-panel-border);
+    border-top: 1px solid var(--landing-panel-border-top);
+    border-radius: var(--landing-panel-radius);
+    box-shadow:
+      0 28px 70px -12px rgba(0, 0, 0, 0.65),
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.22);
+  }
+
+  .landing-glass-panel--light-scene {
+    background: var(--landing-panel-light-bg);
+    backdrop-filter: blur(26px) saturate(160%);
+    -webkit-backdrop-filter: blur(26px) saturate(160%);
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    border-top: 1px solid rgba(255, 255, 255, 0.40);
+    border-radius: var(--landing-panel-radius);
+    box-shadow:
+      0 24px 60px -12px rgba(0, 0, 0, 0.38),
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.30);
+  }
+
+  .landing-glass-field {
+    background: var(--landing-field-bg);
+    border: 1px solid var(--landing-panel-border);
+    border-radius: 12px;
+    color: var(--color-ink-primary);
+    transition: border-color 180ms ease, background-color 180ms ease;
+  }
+
+  .landing-glass-field:focus-within,
+  .landing-glass-field:focus {
+    background: var(--landing-field-focus-bg);
+    border-color: var(--brand-focus-ring);
+    outline: none;
+  }
+
+  .landing-cta-blue {
+    background-color: var(--color-brand);
+    color: #ffffff;
+    border-radius: var(--radius-pill);
+    font-weight: 500;
+    line-height: 1.5;
+    transition: background-color 180ms ease, transform 180ms ease, box-shadow 180ms ease;
+  }
+
+  .landing-cta-blue:hover {
+    background-color: var(--color-brand-hover);
+    box-shadow: 0 8px 28px var(--brand-glow);
+  }
+
+  .landing-cta-blue:active {
+    transform: scale(0.98);
   }
 }

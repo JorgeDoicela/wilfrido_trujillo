@@ -48,7 +48,7 @@ const DEFAULT_WORKSPACES: Workspace[] = [
   },
   {
     id: 'ws-demo-3',
-    title: 'Conferencia Magistral: Inteligencia Artificial en Educación Superior',
+    title: 'Conferencia: Inteligencia Artificial en Educación Superior',
     description: 'Ponencia y taller sobre adopción ética de IA generativa y normativa RRA.',
     type: 'EVENTO',
     isActive: true,

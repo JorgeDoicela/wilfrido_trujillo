@@ -1,8 +1,9 @@
-import React from 'react';
-import { AmbientBackground } from '@/shared/components/AmbientBackground';
-import { LandingHeader } from '../components/LandingHeader';
-import { LandingBentoHub } from '../components/LandingBentoHub';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { LandingHeader, type LandingSectionId } from '../components/LandingHeader';
+import { LandingScrollShowcase } from '../components/LandingScrollShowcase';
+import { LandingSpacesCarousel } from '../components/LandingSpacesCarousel';
 import { LandingFooter } from '../components/LandingFooter';
+import { GlassScrollbar } from '@/shared/components/ui/GlassScrollbar';
 import type { Workspace } from '@/shared/types/workspace.types';
 
 export interface LandingPageProps {
@@ -13,26 +14,93 @@ export interface LandingPageProps {
   onVerifyCertificate: (hash: string) => void;
 }
 
+const PHASE_SCROLL_TARGETS: Record<'practicas' | 'vinculacion' | 'certificados', number> = {
+  practicas: 0.28,
+  vinculacion: 0.58,
+  certificados: 0.88,
+};
+
 export const LandingPage: React.FC<LandingPageProps> = ({
   workspaces,
   onEnterPortal,
   onSelectWorkspace,
+  onJoinSpace,
   onVerifyCertificate,
 }) => {
+  const trackRef = useRef<HTMLDivElement | null>(null);
+  const [activeSection, setActiveSection] = useState<LandingSectionId>('practicas');
+  const [isSpacesVisible, setIsSpacesVisible] = useState(false);
+
+  useEffect(() => {
+    const spacesEl = document.getElementById('espacios');
+    if (!spacesEl) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (entry) {
+          setIsSpacesVisible(entry.isIntersecting);
+          if (entry.isIntersecting) {
+            setActiveSection('espacios');
+          }
+        }
+      },
+      { threshold: 0.25 },
+    );
+
+    observer.observe(spacesEl);
+    return () => observer.disconnect();
+  }, []);
+
+  const handlePhaseChange = useCallback(
+    (phase: 'practicas' | 'vinculacion' | 'certificados') => {
+      if (!isSpacesVisible) {
+        setActiveSection(phase);
+      }
+    },
+    [isSpacesVisible],
+  );
+
+  const handleNavigateSection = useCallback((sectionId: LandingSectionId) => {
+    setActiveSection(sectionId);
+    if (sectionId === 'espacios') {
+      const target = document.getElementById('espacios');
+      if (target) {
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+      return;
+    }
+
+    const track = trackRef.current;
+    if (!track) return;
+
+    const trackTop = track.getBoundingClientRect().top + window.scrollY;
+    const scrollable = Math.max(1, track.offsetHeight - window.innerHeight);
+    const targetY = trackTop + scrollable * PHASE_SCROLL_TARGETS[sectionId];
+    window.scrollTo({ top: targetY, behavior: 'smooth' });
+  }, []);
+
   return (
-    <div className="relative min-h-screen text-[#F0F0F3] flex flex-col justify-between p-4 sm:p-6 md:p-8 overflow-x-hidden font-sans selection:bg-white/20 selection:text-white">
-      {/* 0. Fondo de Luz Ambiental y Malla Lumínica */}
-      <AmbientBackground />
+    <div className="landing-root relative min-h-screen w-full bg-surface-noir selection:bg-brand/40 selection:text-white">
+      <LandingHeader
+        activeSection={activeSection}
+        onNavigateSection={handleNavigateSection}
+        onEnterPortal={onEnterPortal}
+      />
 
-      {/* 1. Cabecera Vidriada con Logo, Reloj Riobamba y Acceso */}
-      <LandingHeader onEnterPortal={onEnterPortal} />
+      <main id="main-content" className="w-full bg-surface-noir outline-none">
+        <LandingScrollShowcase
+          trackRef={trackRef}
+          workspaces={workspaces}
+          onEnterPortal={onEnterPortal}
+          onSelectWorkspace={onSelectWorkspace}
+          onJoinSpace={onJoinSpace}
+          onVerifyCertificate={onVerifyCertificate}
+          onNavigateSection={handleNavigateSection}
+          onPhaseChange={handlePhaseChange}
+        />
 
-      {/* 2. Tablero Bento de Cristal Puro */}
-      <main
-        id="main-content"
-        className="w-full max-w-6xl mx-auto z-10 flex-grow flex flex-col justify-center outline-none pt-24 sm:pt-28 pb-10"
-      >
-        <LandingBentoHub
+        <LandingSpacesCarousel
           workspaces={workspaces}
           onEnterPortal={onEnterPortal}
           onSelectWorkspace={onSelectWorkspace}
@@ -40,8 +108,8 @@ export const LandingPage: React.FC<LandingPageProps> = ({
         />
       </main>
 
-      {/* 3. Footer Vidriado Institucional */}
       <LandingFooter />
+      <GlassScrollbar topOffsetPx={10} />
     </div>
   );
 };

@@ -12,9 +12,10 @@ Este archivo establece las reglas mandatorias e inviolables para cualquier agent
 2. **Cero Parches y Solución en el Origen:**
    * Prohibido aplicar soluciones provisionales, parches o hacks que oculten la causa real (ej. bloques `try-catch` vacíos, mutaciones de estado impredecibles, casts forzados a `any`, bypass de validaciones o consultas ineficientes en memoria para evitar modelar la base de datos).
    * Si se identifica un fallo de diseño o una alternativa técnica más robusta, el agente debe señalarlo y proponer la solución arquitectónica correcta antes de codificar.
-3. **Tono Estrictamente Sobrio:**
+3. **Tono Estrictamente Sobrio (Cero Lenguaje Marketero, Exagerado o Efectista en Todo el Repo):**
    * Prohibido el uso de emojis en documentación técnica, código fuente, pruebas, mensajes de commit o respuestas.
-   * Prohibido el lenguaje inflado o comercial (*"solución definitiva"*, *"arquitectura revolucionaria"*, etc.). Toda comunicación debe ser estrictamente fáctica, técnica y verificable.
+   * Prohibido el lenguaje publicitario, exagerado, comercial o que busque llamar la atención en cualquier capa del repositorio (UI, landing, textos de ayuda, documentación, comentarios y commits). Quedan vetadas expresiones como *"impulsa"*, *"potencia"*, *"transforma"*, *"descubre"*, *"solución definitiva"*, *"arquitectura revolucionaria"*, *"alto impacto"*, *"próximo nivel"*, *"todo en uno"*, *"sin límites"*, *"premium"*, *"élite"*, *"magistral"*, *"innovador"*, *"exclusivo"* o equivalentes.
+   * Toda redacción debe ser **estrictamente literal, fáctica, sobria y descriptiva** de la acción u objeto real (ej. *"coordina"*, *"registra"*, *"valida"*, *"revisa"*, *"consulta"*).
 
 ---
 
@@ -54,14 +55,16 @@ Este archivo establece las reglas mandatorias e inviolables para cualquier agent
 ## 4. Reglas Mandatorias de Diseño UI/UX (`diseno-wilfrido`)
 
 * **Cero Emojis:** Prohibido el uso de emojis en cualquier capa visual, textos, tooltips, modales, alertas o botones.
-* **Cero Palabras Marketeras o de Grandeza:** Prohibido el uso de lenguaje publicitario, inflado, rimbombante o de autobombo (*"solución definitiva"*, *"arquitectura revolucionaria"*, *"experiencia mágica"*). Toda comunicación debe ser estrictamente fáctica, técnica, sobria y orientada a la operación real.
+* **Cero Palabras Marketeras, Exageradas o para Llamar la Atención:** Prohibido el uso de lenguaje publicitario, inflado, exagerado, persuasivo o efectista en cualquier parte del repositorio (ej. *"impulsa"*, *"potencia"*, *"transforma"*, *"descubre"*, *"solución definitiva"*, *"revolucionario"*, *"alto impacto"*, *"experiencia mágica"*, *"magistral"*, *"premium"*, *"élite"*, *"próximo nivel"*). Toda comunicación debe ser estrictamente fáctica, literal, sobria y orientada a la operación real.
 * **Cero Exposición de Tecnicismos Internos al Usuario:** Queda estrictamente prohibido explicar o exponer al usuario final detalles de implementación de bajo nivel, infraestructura o criptografía que no le corresponden saber (ej. *"criptografía"*, *"hashes"*, *"SHA-256"*, *"PBAC"*, *"JWT"*, *"TypeORM"*, *"WAL"*). La interfaz debe comunicarse exclusivamente mediante lenguaje de negocio y dominio operativo claro (*"Certificado verificado"*, *"Validación QR"*, *"Acreditación oficial emitido"*).
 * **Cero Palabras Innecesarias ni Redundancia Textual:** Queda estrictamente prohibido añadir palabras, frases, etiquetas o micro-rótulos innecesarios donde no se requiera. Prohibido duplicar información entre títulos, badges, barras de progreso y descripciones dentro de un mismo componente o tarjeta (ej. badges que reiteran lo que ya indica el valor numérico o el estado). Toda redacción y estilo debe regirse por la máxima economía de palabras, concisión y sobriedad.
 * **Glassmorphism Estructural Puro y Prohibición de Rodear Palabras o Íconos:** El glassmorphism puro aplica únicamente a superficies y contenedores estructurales completos (tarjetas, consolas, modales, barras). Queda terminantemente prohibido colocar alrededor de palabras, subtítulos, frases o íconos SVG cualquier cosa que los rodee (cápsulas `rounded-full`, píldoras, óvalos, bordes perimetrales, fondos translúcidos o discos decorativos). Las palabras descansan libres y limpias sobre la superficie con tipografía pura, y los íconos se muestran sin cajas ni cercos.
 * **Íconos SVG Estrictamente Mínimos:** Los íconos vectoriales (`lucide-react`) solo se emplean para acciones que requieran affordance interactivo explícito (búsqueda, cerrar, descargar, navegación). Queda prohibida la saturación decorativa junto a cada sustantivo o título, y prohibido envolver íconos en discos o marcos.
 * **Cero Información Irrelevante o Relleno:** Prohibido texto decorativo o lemas de relleno; toda la información debe ser estrictamente fáctica, operativa y técnica.
 * **Cero KPIs Enormes Superiores:** Prohibido ubicar tarjetas de métricas infladas que desplacen el contenido operativo hacia abajo. Priorizar la alta densidad de información, tablas limpias y flujos de acción.
-* **Cero Diseños Genéricos:** La interfaz se construye exclusivamente sobre los Design Tokens (`index.css`) y las primitivas atómicas de `@/shared/components/ui/` (`Button`, `Card`, `Badge`, `Input`, `Modal`), lista para adaptarse al estándar formal que defina el desarrollador.
+* **Design Tokens Globales (Single Source of Truth):** Todos los colores de marca, superficies, tintas, radios, alturas y tipografía residen exclusivamente en `frontend/src/styles/tokens.css` (`@theme` de Tailwind CSS v4 + `:root`), importado desde `frontend/src/index.css`. Queda prohibido hardcodear códigos hexadecimales de marca o superficie en componentes `.tsx` y prohibido sobrescribir tokens reservados de Tailwind v4 (como `--color-black`).
+* **Tipografía Única Local (OFL-1.1):** La única tipografía del repositorio es **Google Sans** (fuente variable `400–700`, normal e italic), versionada localmente en `frontend/public/fonts/google-sans/` junto con su licencia `OFL.txt`. Prohibido cargar fuentes desde CDNs externos (`fonts.googleapis.com`) o mezclar otras familias.
+* **Cero Diseños Genéricos:** La interfaz se construye exclusivamente sobre los Design Tokens (`frontend/src/styles/tokens.css`) y las primitivas atómicas de `@/shared/components/ui/` (`Button`, `Card`, `Badge`, `Input`, `Modal`).
 
 
 ---

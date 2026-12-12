@@ -44,7 +44,7 @@ export function VerifyCertificatePortal({
           verificationHash: hash.toUpperCase(),
           recipientName: 'Carlos Alberto Estudiante',
           recipientIdentification: '1723456789',
-          eventTitle: 'Conferencia Magistral: Inteligencia Artificial en Educación Superior',
+          eventTitle: 'Conferencia: Inteligencia Artificial en Educación Superior',
           hours: 40,
           issuedAt: new Date().toISOString(),
           issuer: 'Wilfrido Trujillo',

@@ -1,0 +1,118 @@
+/* ==========================================================================
+   DESIGN TOKENS GLOBALES — WILFRIDO TRUJILLO (Single Source of Truth)
+   Editar un token aquí sincroniza automáticamente landing, logo y utilidades.
+   ========================================================================== */
+
+@theme {
+  /* Tipografía única local (OFL-1.1) */
+  --font-sans: 'Google Sans', Arial, Helvetica, sans-serif;
+
+  /* Marca y acento principal */
+  --color-brand: #1c56d6;
+  --color-brand-hover: #2563eb;
+
+  /* Superficies base (Noir + Editorial) */
+  --color-surface-noir: #000000;
+  --color-surface-elevated: #0c0d12;
+
+  /* Tinta / Tipografía */
+  --color-ink-primary: #f6f4f4;
+  --color-ink-muted: #999999;
+
+  /* Compatibilidad tokens portal interno */
+  --color-glass-blue: #1C2451;
+  --color-glass-grey: #F0F0F3;
+  --color-glass-black: #33383D;
+  --color-glass-dark-grey: #C4C4C4;
+  --color-glass-white: #FFFFFF;
+}
+
+@layer base {
+  :root {
+    font-family: var(--font-sans);
+
+    /* Tokens Semánticos Globales */
+    --brand-glow: rgba(28, 86, 214, 0.45);
+    --brand-focus-ring: rgba(28, 86, 214, 0.85);
+    --nav-height: 82px;
+
+    /* Superficies Glassmorphism (Landing Noir) */
+    --landing-nav-bg: rgba(0, 0, 0, 0.82);
+    --landing-nav-border: rgba(255, 255, 255, 0.08);
+    --landing-panel-bg: linear-gradient(135deg, rgba(24, 24, 28, 0.58) 0%, rgba(16, 16, 20, 0.42) 100%);
+    --landing-panel-light-bg: linear-gradient(135deg, rgba(20, 22, 26, 0.44) 0%, rgba(15, 17, 21, 0.34) 100%);
+    --landing-panel-border: rgba(255, 255, 255, 0.16);
+    --landing-panel-border-top: rgba(255, 255, 255, 0.28);
+    --landing-panel-radius: 22px;
+    --landing-field-bg: rgba(0, 0, 0, 0.34);
+    --landing-field-focus-bg: rgba(0, 0, 0, 0.52);
+
+    /* Escala Tipográfica Editorial */
+    --type-eyebrow-size: 22px;
+    --type-eyebrow-size-sm: 20px;
+    --type-hero-size: clamp(38px, 4.4vw, 64px);
+    --type-hero-size-sm: clamp(30px, 8.8vw, 40px);
+    --type-hero-tracking: -0.04em;
+    --type-body-size: 16px;
+
+    /* Tokens Canónicos Portal Interno (#/app) */
+    --color-blue: #1C2451;
+    --color-grey: #F0F0F3;
+    --color-charcoal: #33383D;
+    --color-dark-grey: #C4C4C4;
+    --color-white: #FFFFFF;
+
+    --bg-canvas: #1C2451;
+    --bg-glass-card: linear-gradient(135deg, rgba(255, 255, 255, 0.10) 0%, rgba(255, 255, 255, 0.03) 100%);
+    --bg-glass-card-hover: linear-gradient(135deg, rgba(255, 255, 255, 0.15) 0%, rgba(255, 255, 255, 0.05) 100%);
+    --bg-glass-nav: rgba(28, 36, 81, 0.68);
+    --bg-glass-sidebar: rgba(28, 36, 81, 0.52);
+    --bg-glass-modal: rgba(28, 36, 81, 0.88);
+    --bg-glass-input: rgba(255, 255, 255, 0.08);
+
+    --border-glass-subtle: rgba(255, 255, 255, 0.10);
+    --border-glass-default: rgba(255, 255, 255, 0.18);
+    --border-glass-top: rgba(255, 255, 255, 0.38);
+    --border-glass-highlight: rgba(255, 255, 255, 0.32);
+    --border-glass-focus: rgba(255, 255, 255, 0.60);
+
+    --text-primary: #FFFFFF;
+    --text-secondary: #F0F0F3;
+    --text-muted: #C4C4C4;
+    --text-dark: #33383D;
+
+    --glass-btn-primary-bg: linear-gradient(135deg, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0.10) 100%);
+    --glass-btn-primary-hover: linear-gradient(135deg, rgba(255, 255, 255, 0.40) 0%, rgba(255, 255, 255, 0.16) 100%);
+    --glass-btn-primary-border: rgba(255, 255, 255, 0.45);
+    --glass-btn-primary-border-top: rgba(255, 255, 255, 0.80);
+
+    --state-success: #34d399;
+    --state-success-bg: rgba(52, 211, 153, 0.14);
+    --state-success-border: rgba(52, 211, 153, 0.35);
+
+    --state-warning: #fbbf24;
+    --state-warning-bg: rgba(251, 191, 36, 0.14);
+    --state-warning-border: rgba(251, 191, 36, 0.35);
+
+    --state-danger: #f87171;
+    --state-danger-bg: rgba(248, 113, 113, 0.14);
+    --state-danger-border: rgba(248, 113, 113, 0.35);
+
+    --state-info: #60a5fa;
+    --state-info-bg: rgba(96, 165, 250, 0.14);
+    --state-info-border: rgba(96, 165, 250, 0.35);
+
+    --radius-sm: 8px;
+    --radius-md: 14px;
+    --radius-lg: 18px;
+    --radius-xl: 24px;
+    --radius-2xl: 32px;
+    --radius-pill: 9999px;
+
+    --shadow-glass: 0 20px 50px -10px rgba(0, 0, 0, 0.50);
+    --shadow-glass-hover: 0 26px 60px -10px rgba(0, 0, 0, 0.60);
+    --shadow-glass-modal: 0 35px 90px rgba(0, 0, 0, 0.75);
+    --shadow-specular: inset 0 1px 1px 0 rgba(255, 255, 255, 0.45);
+    --shadow-inner-glow: inset 0 0 16px 0 rgba(255, 255, 255, 0.03);
+  }
+}

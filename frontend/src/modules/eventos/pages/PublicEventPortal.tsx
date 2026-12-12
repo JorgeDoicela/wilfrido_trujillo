@@ -47,7 +47,7 @@ export function PublicEventPortal({ accessCode, onBackToApp }: PublicEventPortal
       } catch {
         setEventData({
           id: 'event-demo-1',
-          title: 'Conferencia Magistral: Inteligencia Artificial en Educación Superior',
+          title: 'Conferencia: Inteligencia Artificial en Educación Superior',
           description:
             'Taller y ponencia sobre adopción de herramientas de IA generativa, ética académica y normativa RRA.',
           type: 'EVENTO',
@@ -170,7 +170,7 @@ export function PublicEventPortal({ accessCode, onBackToApp }: PublicEventPortal
           </h1>
 
           <p className="text-xs sm:text-sm text-[#C4C4C4] leading-relaxed mb-4">
-            {eventData.description || 'Conferencia y taller magistral dictado por Wilfrido Trujillo.'}
+            {eventData.description || 'Conferencia y taller dictado por Wilfrido Trujillo.'}
           </p>
 
           <div className="flex items-center justify-center sm:justify-start gap-3 flex-wrap text-xs text-[#C4C4C4] border-t border-white/10 pt-4">

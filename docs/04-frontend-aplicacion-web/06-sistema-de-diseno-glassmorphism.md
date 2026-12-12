@@ -1,199 +1,100 @@
-# Sistema de Diseño Glassmorphism Estructural Puro UX/UI
+# Sistema de Diseño Glassmorphism, Design Tokens y Tipografía Local
 
-## 1. Fundamento y Filosofía de Diseño
+## 1. Arquitectura de Estilos y Fuente Única de Verdad
 
-El ecosistema digital `wilfrido_trujillo` implementa un sistema visual **Pure Structural Glassmorphism UX/UI** (cristal esmerilado de alta refracción física), fundamentado en la paleta cromática canónica de 5 tonos extraída directamente de los estándares oficiales de diseño en Figma.
-
-Este estándar unifica todas las capas visuales de la plataforma (Landing Page, Tablero Bento Hub, Suite Bar, Sidebar unificado, Command Bar, Tablas de entregas, Repositorio de recursos, Evaluación formativa y Portales públicos de eventos y certificados QR), eliminando completamente estilos planos residuales y logrando una estética visual translúcida, tridimensional y sobria.
+El cliente web de `wilfrido_trujillo` centraliza todos los tokens visuales en [tokens.css](../../frontend/src/styles/tokens.css) mediante `@theme` de Tailwind CSS v4 y variables `:root`, importado desde [index.css](../../frontend/src/index.css). Este esquema garantiza que cualquier ajuste de color de marca, superficie, tinta, tipografía o altura de navegación se propague de forma uniforme a la portada pública, el monograma **WT** y las clases compartidas sin editar componentes individuales.
 
 ```mermaid
-graph TD
-    Canvas["Canvas Base: Deep Blue #1C2451 / Tono Nocturno #0d132e"] --> AmbientMesh["Malla Lumínica Volumétrica (AmbientBackground.tsx)"]
-    AmbientMesh --> FrostedLayers["Superficies Vidriadas: backdrop-filter blur(28px) saturate(180%)"]
-    FrostedLayers --> SpecularBevel["Bisel Especular Superior (1px solid rgba(255,255,255,0.40))"]
-    FrostedLayers --> StructuralBento["Contenedores Estructurales Bento (Cards & Consolas)"]
-    StructuralBento --> PureTypography["Tipografía Pura y Despejada: Montserrat"]
+flowchart TD
+    Tokens["tokens.css (@theme + :root)"] --> IndexCSS["index.css (@font-face Google Sans + clases .landing-* y .glass-*)"]
+    Tokens --> TailwindUtils["Utilidades Tailwind v4 (bg-brand, bg-surface-noir, text-ink-primary)"]
+    Tokens --> BrandSVG["BrandLogo.tsx (var(--color-brand), var(--color-ink-primary))"]
+    IndexCSS --> Landing["Portada Noir + Sticky Glassmorphism (LandingPage.tsx)"]
+    IndexCSS --> Portal["Portal Operativo (#/app)"]
 ```
 
-### Principios Rectores Inviolables
-
-1. **Tipografía Oficial Única (Montserrat):** Toda la plataforma se rige por una única familia tipográfica canónica: **Montserrat** (pesos 300 Light, 400 Regular, 500 Medium, 600 SemiBold, 700 Bold, 800 ExtraBold, junto a sus variantes cursivas). Se descarta el uso de tipografías genéricas del navegador o mezclas arbitrarias de fuentes.
-2. **Glassmorphism Estructural Puro (Sin Cercos en Palabras ni Íconos):** El efecto vidriado aplica única y exclusivamente a superficies y contenedores estructurales completos (tarjetas Bento, consolas de datos, modales de dictamen, barras de navegación). Queda terminantemente prohibido colocar alrededor de palabras, subtítulos, frases o íconos SVG cualquier elemento que los rodee (cápsulas `rounded-full`, píldoras, óvalos, bordes perimetrales, fondos translúcidos o discos decorativos). Las palabras descansan libres y limpias sobre la superficie con tipografía pura, y los íconos se muestran sin cajas ni cercos.
-3. **Malla Lumínica Volumétrica Subyacente (`AmbientBackground.tsx`):** La translucidez del cristal depende físicamente de fuentes lumínicas subyacentes. El fondo global incorpora una composición óptica de orbes difusos de alta luminancia (luz cenital blanco hielo/zafiro con `blur-[130px]`, orbe lateral índigo/cian con `blur-[120px]`, orbe lateral plata/violeta con `blur-[125px]` y orbe inferior de contención), refractando a través de los paneles vidriados con `backdrop-blur-2xl`.
-4. **Relieve Especular y Bisel Superior:** Cada tarjeta vidriada presenta un bisel superior reflectivo (`border-top: 1px solid rgba(255, 255, 255, 0.40)`) y sombra interior de luz (`box-shadow: inset 0 1px 1px 0 rgba(255, 255, 255, 0.28)`), emulando la incidencia cenital de luz sobre vidrio real.
-5. **Cero Emojis:** Comunicación e interacción 100% tipográfica sobria e iconografía funcional mínima (`lucide-react`) reservada estrictamente a affordance interactivo.
-6. **Cero Palabras Innecesarias ni Redundancia:** Máxima economía textual. Prohibido duplicar información entre títulos, barras de progreso y descripciones dentro de un mismo componente.
+> [!IMPORTANT]
+> Queda prohibido sobrescribir tokens reservados de Tailwind CSS v4 como `--color-black` dentro de `:root`, ya que altera el comportamiento de `bg-black` en toda la aplicación. Para tonos carbón se utiliza `--color-charcoal`.
 
 ---
 
-## 2. Matriz Cromática Canónica de 5 Colores
+## 2. Design Tokens Globales (`frontend/src/styles/tokens.css`)
 
-La totalidad de la interfaz se construye sobre la interacción de los 5 colores del sistema:
+### 2.1 Tokens Semánticos de Portada y Marca (`@theme`)
 
-| Token Semántico | Valor Hexadecimal | Rol en el Sistema | Uso Canónico en la Interfaz |
+| Token CSS | Utilidad Tailwind v4 | Valor Actual | Uso Canónico |
 | :--- | :--- | :--- | :--- |
-| **Blue** | `#1C2451` | Lienzo / Canvas Base | Fondo global del documento, tinte base de paneles vidriados y modales. |
-| **Grey** | `#F0F0F3` | Superficie Clara / Texto Base | Texto de cuerpo legible, datos tabulares, affordance interactivo. |
-| **Black** | `#33383D` | Carbón / Dark Contrast | Respaldos de alto contraste, capas de sombra ambiental y dropdowns. |
-| **Dark Grey** | `#C4C4C4` | Metadatos / Neutro Secundario | Subtítulos, metadatos, marcas de tiempo y placeholders de inputs. |
-| **White** | `#FFFFFF` | Titulares / Reflejos Especulares | Títulos principales, destellos de bisel superior e iluminación cenital. |
+| `--font-sans` | `font-sans` | `'Google Sans', Arial, Helvetica, sans-serif` | Tipografía única del frontend. |
+| `--color-brand` | `bg-brand`, `text-brand` | `#1c56d6` | Botones CTA, indicador activo del navbar, eyebrow y eje central del monograma **WT**. |
+| `--color-brand-hover` | `hover:bg-brand-hover` | `#2563eb` | Estado hover de acciones primarias. |
+| `--color-surface-noir` | `bg-surface-noir` | `#000000` | Fondo base negro puro de la portada y del carrusel de espacios. |
+| `--color-surface-elevated` | `bg-surface-elevated` | `#0c0d12` | Respaldo de tarjetas visuales del carrusel. |
+| `--color-ink-primary` | `text-ink-primary` | `#f6f4f4` | Titulares principales, trazos blancos del monograma **WT** y texto principal. |
+| `--color-ink-muted` | `text-ink-muted` | `#999999` | Párrafos descriptivos y metadatos secundarios. |
+
+### 2.2 Tokens Estructurales y Glassmorphism (`:root`)
+
+| Token CSS | Valor Actual | Uso Canónico |
+| :--- | :--- | :--- |
+| `--nav-height` | `82px` | Altura fija de la barra de navegación superior (`LandingHeader.tsx`). |
+| `--brand-glow` | `rgba(28, 86, 214, 0.45)` | Sombra difusa en estado hover de botones CTA. |
+| `--brand-focus-ring` | `rgba(28, 86, 214, 0.85)` | Borde de enfoque en campos `.landing-glass-field`. |
+| `--landing-nav-bg` | `rgba(0, 0, 0, 0.82)` | Superficie translúcida del navbar con `backdrop-filter: blur(22px)`. |
+| `--landing-panel-bg` | Gradiente oscuro translúcido | Panel glassmorphism flotante sobre escenas oscuras (`blur(28px)`). |
+| `--landing-panel-light-bg` | Gradiente translúcido calibrado | Panel glassmorphism flotante sobre escenas luminosas (`blur(26px)`). |
+| `--landing-panel-radius` | `22px` | Radio de borde de los paneles flotantes centrales. |
+| `--color-blue` / `--bg-canvas` | `#1C2451` | Lienzo base del portal operativo interno (`#/app`). |
+| `--color-charcoal` | `#33383D` | Tono carbón auxiliar para superficies oscuras internas. |
 
 ---
 
-## 3. Especificación Tipográfica Oficial: Montserrat
+## 3. Tipografía Única Local: Google Sans (`OFL-1.1`)
 
-La tipografía Montserrat se carga desde Google Fonts en `frontend/index.html` y se configura como fuente predeterminada en `frontend/src/index.css` (`@theme --font-sans` y `:root` / `body`):
+El frontend utiliza exclusivamente **Google Sans** (fuente variable `400–700`, normal e italic), descargada y versionada dentro del repositorio bajo licencia **SIL Open Font License 1.1 (`OFL-1.1`)**, sin llamadas a CDNs externos (`fonts.googleapis.com` ni `fonts.gstatic.com`).
 
-```html
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400;1,600&display=swap" rel="stylesheet" />
-```
+### Archivos versionados en el repositorio
+Ubicación: `frontend/public/fonts/google-sans/`
 
-### Escala Jerárquica Tipográfica
+| Archivo | Cobertura | Uso |
+| :--- | :--- | :--- |
+| `google-sans-latin-wght-normal.woff2` | Rango `latin` (normal `400–700`) | Precargado mediante `<link rel="preload">` en [index.html](../../frontend/index.html). |
+| `google-sans-latin-ext-wght-normal.woff2` | Rango `latin-ext` (normal `400–700`) | Declarado vía `@font-face` en [index.css](../../frontend/src/index.css). |
+| `google-sans-latin-wght-italic.woff2` | Rango `latin` (italic `400–700`) | Declarado vía `@font-face` en [index.css](../../frontend/src/index.css). |
+| `google-sans-latin-ext-wght-italic.woff2` | Rango `latin-ext` (italic `400–700`) | Declarado vía `@font-face` en [index.css](../../frontend/src/index.css). |
+| `OFL.txt` | Licencia legal completa | Texto íntegro de la SIL OFL 1.1 exigido para redistribución. |
 
-| Nivel Jerárquico | Peso (Weight) | Tamaño (Tailwind) | Tracking / Interletrado | Aplicación en la Plataforma |
-| :--- | :--- | :--- | :--- | :--- |
-| **Display / Hero** | `700 Bold` | `text-4xl` a `text-6xl` | `tracking-tight` | Título institucional de portada ("Wilfrido Trujillo"). |
-| **Título de Módulo** | `600 SemiBold` | `text-2xl` a `text-3xl` | `tracking-tight` | Encabezados de tarjetas Bento ("Prácticas Preprofesionales"). |
-| **Subtítulo / Sección** | `600 SemiBold` | `text-xl` a `text-2xl` | `tracking-tight` | Módulos secundarios ("Vinculación", "Validar Certificado"). |
-| **Sobretítulo / Categoría** | `600 SemiBold` | `text-xs` | `tracking-wider uppercase` | Referencias normativas puras ("Régimen Académico RRA Art. 54"). |
-| **Cuerpo de Lectura** | `400 Regular` | `text-xs` a `text-sm` | `normal` | Descripciones operativas de módulos e instrucciones. |
-| **Metadatos y Etiquetas** | `500 Medium` | `text-xs` / `text-[11px]` | `normal` | Subtextos informativos, cómputos y fechas. |
-| **Datos Numéricos / Código** | `500 / 600 Mono` | `text-xs` | `font-mono` | Contadores de horas (`240 / 240 h`), códigos y hashes SHA-256. |
+### Escala Tipográfica Editorial de la Portada
 
----
-
-## 4. Tokens de Diseño CSS (Pure Glassmorphism Tokens)
-
-Definidos en `:root` dentro de `frontend/src/index.css`:
-
-```css
-:root {
-  /* Tipografía Canónica */
-  font-family: 'Montserrat', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-
-  /* Colores Canónicos */
-  --color-blue: #1C2451;
-  --color-grey: #F0F0F3;
-  --color-black: #33383D;
-  --color-dark-grey: #C4C4C4;
-  --color-white: #FFFFFF;
-
-  /* Superficies Vidriadas */
-  --bg-canvas: #1C2451;
-  --bg-glass-card: linear-gradient(135deg, rgba(255, 255, 255, 0.10) 0%, rgba(255, 255, 255, 0.03) 100%);
-  --bg-glass-card-hover: linear-gradient(135deg, rgba(255, 255, 255, 0.15) 0%, rgba(255, 255, 255, 0.05) 100%);
-  --bg-glass-nav: rgba(28, 36, 81, 0.68);
-  --bg-glass-sidebar: rgba(28, 36, 81, 0.52);
-  --bg-glass-modal: rgba(28, 36, 81, 0.88);
-  --bg-glass-input: rgba(255, 255, 255, 0.08);
-
-  /* Bordes y Reflejos Especulares */
-  --border-glass-subtle: rgba(255, 255, 255, 0.10);
-  --border-glass-default: rgba(255, 255, 255, 0.18);
-  --border-glass-top: rgba(255, 255, 255, 0.38);
-  --border-glass-highlight: rgba(255, 255, 255, 0.32);
-  --border-glass-focus: rgba(255, 255, 255, 0.60);
-
-  /* Jerarquía de Radios Estructurales */
-  --radius-sm: 8px;
-  --radius-md: 14px;
-  --radius-lg: 18px;
-  --radius-xl: 24px;
-  --radius-2xl: 32px;
-
-  /* Sombras y Luces Especulares */
-  --shadow-glass: 0 20px 50px -10px rgba(0, 0, 0, 0.50);
-  --shadow-glass-hover: 0 26px 60px -10px rgba(0, 0, 0, 0.60);
-  --shadow-glass-modal: 0 35px 90px rgba(0, 0, 0, 0.75);
-  --shadow-specular: inset 0 1px 1px 0 rgba(255, 255, 255, 0.45);
-}
-```
+| Elemento | Clase CSS | Tamaño Desktop | Tamaño `<= 1024.98px` | Peso | Tracking | Color (Token) |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| Eyebrow (`Wilfrido Trujillo`) | `.landing-hero-eyebrow` | `22px` | `20px` | `500` | `-0.04em` | `var(--color-brand)` |
+| Título Hero | `.landing-hero-title` | `clamp(38px, 4.4vw, 64px)` | `clamp(30px, 8.8vw, 40px)` | `400` | `-0.04em` | `var(--color-ink-primary)` |
+| Cuerpo de sección | `.landing-section-body` | `16px` | `16px` | `400` | `normal` | `var(--color-ink-muted)` |
 
 ---
 
-## 5. Arquitectura del Tablero Bento Hub (`LandingBentoHub.tsx`)
+## 4. Arquitectura Visual de la Portada (`frontend/src/modules/landing/`)
 
-La página principal del sistema estructura sus 4 dominios funcionales en un tablero Bento asimétrico de cristal de alta refracción, eliminando desplazamientos innecesarios y condensando las acciones críticas en una única vista panorámica:
+La ruta raíz (`#/`) se organiza alrededor de la figura personal de **Wilfrido Trujillo** y sus espacios operativos (Prácticas, Vinculación, Conferencias y Certificados):
 
-```text
-┌─────────────────────────────────────────────────────────────────────────────┐
-│                            LandingHeader Vidriado                           │
-│  Wilfrido Trujillo / Plataforma Académica             [ Acceder al Portal ] │
-├─────────────────────────────────────────────────────────────────────────────┤
-│                                                                             │
-│                  INSTITUTO SUPERIOR TECNOLÓGICO · PERIODO 2026-I            │
-│                              Wilfrido Trujillo                              │
-│         Plataforma de supervisión académica, vinculación comunitaria        │
-│                    y certificación oficial con verificación QR.             │
-│                                                                             │
-│  ┌──────────────────────────────────────────────┬────────────────────────┐  │
-│  │ TARJETA 1 (col-span-2)                       │ TARJETA 2 (col-span-1) │  │
-│  │ Prácticas Preprofesionales                   │ Vinculación            │  │
-│  │ - RRA Art. 54 · 240 Horas Normativas         │ - Impacto Territorial  │  │
-│  │ - Cómputo de horas con barra luminosa        │ - Supervisión activa   │  │
-│  │ - [ Ingresar a Prácticas -> ]                │ - [ Ver Proyectos -> ] │  │
-│  ├──────────────────────────────────────────────┼────────────────────────┤  │
-│  │ TARJETA 3 (col-span-1)                       │ TARJETA 4 (col-span-2) │  │
-│  │ Validar Certificado                          │ Gestión de Eventos y   │  │
-│  │ - Consulta en línea de autenticidad          │ Evaluación Docente     │  │
-│  │ - Input directo de código institucional      │ - PBAC Multi-Rol       │  │
-│  │ - [ Consultar Acreditación ]                 │ - Eventos y Seminarios │  │
-│  │                                              │ - [ Acceder al Portal ]│  │
-│  └──────────────────────────────────────────────┴────────────────────────┘  │
-│                                                                             │
-│                           LandingFooter Vidriado                            │
-└─────────────────────────────────────────────────────────────────────────────┘
-```
-
-### Especificación de las 4 Tarjetas Bento
-
-1. **Tarjeta 1: Prácticas Preprofesionales (Span 2 columnas):**
-   - Presenta el marco normativo (Régimen Académico RRA Art. 54, 240 Horas Normativas).
-   - Incorpora barra de progreso fáctica con cómputo reglamentario de horas y resplandor de luz blanca.
-   - Botón directo para ingresar al flujo formativo del módulo.
-2. **Tarjeta 2: Vinculación con la Sociedad (Span 1 columna):**
-   - Resumen de impacto territorial, convenios interinstitucionales y supervisión docente activa.
-   - Botón para inspeccionar el catálogo de proyectos comunitarios.
-3. **Tarjeta 3: Validar Certificado con Búsqueda Interactiva (Span 1 columna):**
-   - Ofrece un campo de entrada interactivo vidriado que permite ingresar un código o hash institucional directamente desde la portada sin requerir una cámara lectora de QR.
-   - Al pulsar "Consultar Acreditación", redirige automáticamente a `#/certificados/validar/:hash`.
-4. **Tarjeta 4: Gestión de Eventos y Evaluación Docente (Span 2 columnas):**
-   - Integra accesos directos divididos en dos sub-paneles: "Eventos & Seminarios" y "Cuestionarios & Inducción".
-   - Botón de acceso integral a la consola multi-rol con PBAC.
+1. **Barra de navegación fija ([LandingHeader.tsx](../../frontend/src/modules/landing/components/LandingHeader.tsx)):**
+   - Izquierda: monograma simétrico **WT** ([BrandLogo.tsx](../../frontend/src/shared/components/BrandLogo.tsx)) y nombre `Wilfrido Trujillo`.
+   - Centro: accesos `Prácticas`, `Vinculación`, `Certificados` y `Espacios` con indicador inferior `bg-brand` sincronizado al desplazamiento.
+   - Derecha: acción `Ingresar` (`landing-cta-blue`).
+2. **Escenario sticky transformable por scroll ([LandingScrollShowcase.tsx](../../frontend/src/modules/landing/components/LandingScrollShowcase.tsx)):**
+   - Contenedor `h-[430vh]` con escenario interior `sticky top-0 h-screen` (soportado por `overflow-x: clip` en `body`).
+   - En `scroll = 0`: muestra únicamente el Hero sobre `--color-surface-noir` y la parte superior redondeada de la escena inicial sin paneles cortados.
+   - Conforme desciende el scroll: el Hero se desenfoca, la escena se expande a pantalla completa (`border-radius: 28px -> 0px`) y las tres escenas visuales (`scene-practicas.jpg`, `scene-vinculacion.jpg`, `scene-certificados.jpg` en `frontend/public/images/landing/`) se transforman secuencialmente revelando sus respectivos paneles glassmorphism interactivos (acceso por código de espacio, seguimiento de vinculación y validación de certificados).
+3. **Carrusel de espacios en abanico ([LandingSpacesCarousel.tsx](../../frontend/src/modules/landing/components/LandingSpacesCarousel.tsx)):**
+   - Presenta los espacios activos (`workspaces`) en tarjetas verticales con profundidad y controles de navegación `<` / `>`.
+4. **Pie de página ([LandingFooter.tsx](../../frontend/src/modules/landing/components/LandingFooter.tsx)):**
+   - Cierre sobrio sobre `--color-surface-noir`.
 
 ---
 
-## 6. Malla Lumínica Volumétrica (`AmbientBackground.tsx`)
+## 5. Reglas de Redacción y Mantenimiento
 
-Para que el cristal esmerilado (`backdrop-blur-2xl`) exhiba profundidad física, el componente `AmbientBackground` proyecta un lienzo base nocturno (`#0d132e`) junto a una composición geométrica de orbes de luz:
-
-```tsx
-// Composición de luces volumétricas para refracción física
-<div className="fixed inset-0 pointer-events-none overflow-hidden select-none z-0 bg-[#0d132e]">
-  {/* Canvas Base Nocturno */}
-  <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_#1e2a66_0%,_#11173b_50%,_#090d21_100%)]" />
-
-  {/* Luz Cenital Central: Blanco Hielo y Azul Zafiro */}
-  <div className="absolute top-[5%] left-1/2 -translate-x-1/2 w-[75vw] max-w-[950px] h-[550px] rounded-full bg-gradient-to-b from-white/30 via-[#3d5afe]/35 to-transparent blur-[130px] transform-gpu" />
-
-  {/* Orbe Lateral Izquierdo: Azul Índigo con destello cian */}
-  <div className="absolute top-[20%] -left-[10%] w-[55vw] max-w-[650px] h-[55vw] max-h-[650px] rounded-full bg-gradient-to-tr from-[#304ffe]/45 via-[#2979ff]/30 to-transparent blur-[120px] transform-gpu" />
-
-  {/* Orbe Lateral Derecho: Plata Especular y Violeta Suave */}
-  <div className="absolute top-[30%] -right-[8%] w-[50vw] max-w-[600px] h-[50vw] max-h-[600px] rounded-full bg-gradient-to-bl from-white/22 via-[#536dfe]/35 to-transparent blur-[125px] transform-gpu" />
-
-  {/* Orbe Inferior Central: Resplandor de Contención */}
-  <div className="absolute -bottom-[15%] left-[25%] w-[65vw] max-w-[750px] h-[400px] rounded-full bg-gradient-to-t from-[#1a237e]/50 via-[#121842]/60 to-transparent blur-[130px] transform-gpu" />
-</div>
-```
-
----
-
-## 7. Criterios de Implementación y Prohibiciones Estrictas
-
-1. **Prohibido Rodear Palabras o Íconos:** No envolver palabras en píldoras decorativas, cápsulas `rounded-full` ni colocar discos detrás de íconos vectoriales. Las palabras descansan limpias con tipografía Montserrat, y los íconos se muestran sin cajas perimetrales.
-2. **Prohibido Emojis:** Ningún carácter emoji está permitido en código, interfaces, alertas ni documentación.
-3. **Prohibido Adjetivos Inflados:** Se prohíbe el uso de términos comerciales ("revolucionario", "mágico", "ultra-moderno"). Toda descripción es técnica, sobria y fáctica.
-4. **Prohibido Exponer Criptografía o Detalles Internos:** La interfaz para el usuario final utiliza términos operativos claros ("Validar Certificado", "Consulta de Autenticidad", "Código de Constancia"), sin exponer jerga de bajo nivel ("SHA-256", "hashes", "criptografía").
+1. **Cero colores hardcodeados de marca o superficie:** todo componente nuevo debe consumir tokens de [tokens.css](../../frontend/src/styles/tokens.css) mediante utilidades `@theme` o `var(--*)`.
+2. **Cero palabras marketeras, exageradas o efectistas:** toda redacción en UI, portada, documentación y commits debe ser literal, fáctica y descriptiva de la operación real.
+3. **Cero emojis y cero tecnicismos internos en UI:** la interfaz se comunica en lenguaje operativo claro sin exponer detalles de infraestructura ni criptografía al usuario final.
+4. **Cero fuentes externas:** toda variante tipográfica debe mantenerse dentro de `frontend/public/fonts/google-sans/` respetando la licencia `OFL.txt`.

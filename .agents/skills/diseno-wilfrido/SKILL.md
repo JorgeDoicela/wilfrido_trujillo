@@ -21,9 +21,10 @@ Toda inteligencia artificial o desarrollador que genere código en el frontend d
    * Prohibición absoluta de emojis en cualquier componente visual (botones, badges, títulos, tooltips, modales, alertas, códigos o textos).
    * La comunicación visual se basa exclusivamente en tipografía formal, contraste y jerarquía de texto.
 
-3. **Cero Palabras Marketeras, de Grandeza o Lenguaje Inflado:**
-   * Prohibido utilizar lenguaje publicitario, rimbombante o de autobombo (*"la solución definitiva"*, *"arquitectura revolucionaria"*, *"impacto vanguardista"*, *"diseño de ensueño"*).
-   * Toda redacción en la interfaz, documentación o microcopy debe ser estrictamente fáctica, técnica, sobria y orientada a la operación real.
+3. **Cero Palabras Marketeras, Exageradas o para Llamar la Atención (Aplica a Todo el Repositorio):**
+   * Prohibido utilizar lenguaje publicitario, persuasivo, exagerado, rimbombante o que busque llamar la atención en cualquier archivo del repositorio (landing, vistas internas, botones, subtítulos, alertas, documentación o commits).
+   * Ejemplos explícitamente prohibidos: *"impulsa"*, *"potencia"*, *"transforma"*, *"descubre"*, *"la solución definitiva"*, *"arquitectura revolucionaria"*, *"alto impacto"*, *"impacto vanguardista"*, *"diseño de ensueño"*, *"próximo nivel"*, *"todo en uno"*, *"sin límites"*, *"premium"*, *"élite"*, *"magistral"*, *"innovador"*, *"exclusivo"*, *"líder"*, *"increíble"*.
+   * Toda redacción en la interfaz, documentación o microcopy debe ser estrictamente literal, fáctica, sobria y orientada a la operación real (usar verbos directos como *"coordina"*, *"registra"*, *"consulta"*, *"valida"*, *"revisa"*, *"descarga"*).
 
 4. **Cero Exposición de Tecnicismos Internos al Usuario Final:**
    * Queda estrictamente prohibido explicar o exponer al usuario conceptos de bajo nivel, infraestructura o detalles criptográficos que no le competen ni necesita saber (ej. *"criptografía"*, *"hashes"*, *"SHA-256"*, *"PBAC"*, *"JWT"*, *"TypeORM"*, *"WAL"*).
@@ -105,12 +106,19 @@ Todos los estilos deben utilizar las variables CSS declaradas en `frontend/src/i
 
 ---
 
-## 3. Tipografía Oficial y Escala Jerárquica: Montserrat
+## 3. Tipografía Oficial Única y Design Tokens Globales
 
-La tipografía única y canónica para todo el sistema es **Montserrat**:
+### 3.1 Tipografía Única Local: Google Sans (`OFL-1.1`)
+La tipografía única y canónica para todo el sistema es **Google Sans** (fuente variable `400–700`, normal e italic), alojada localmente dentro del repositorio en `frontend/public/fonts/google-sans/` junto con su licencia `OFL.txt` (cero dependencias de CDN externo como `fonts.googleapis.com`):
 ```css
-font-family: 'Montserrat', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+font-family: 'Google Sans', Arial, Helvetica, sans-serif;
 ```
+
+### 3.2 Fuente Única de Verdad para Design Tokens (`frontend/src/styles/tokens.css`)
+Todos los tokens de marca, superficies, tinta, radios, alturas y paneles glassmorphism deben declararse exclusivamente en `frontend/src/styles/tokens.css` (combinando `@theme` de Tailwind CSS v4 y `:root`) e importarse desde `frontend/src/index.css`:
+* **Tokens semánticos principales:** `--color-brand` (`#1c56d6`), `--color-brand-hover` (`#2563eb`), `--color-surface-noir` (`#000000`), `--color-surface-elevated` (`#0c0d12`), `--color-ink-primary` (`#f6f4f4`), `--color-ink-muted` (`#999999`), `--font-sans` y `--nav-height`.
+* **Prohibición de duplicación:** Ningún componente `.tsx` debe duplicar hexadecimales de marca, fondo o texto; debe consumir clases utilitarias generadas por `@theme` (`bg-brand`, `hover:bg-brand-hover`, `bg-surface-noir`, `text-ink-primary`) o `var(--color-*)` en SVGs y CSS.
+* **Prohibición de colisión en Tailwind v4:** Nunca declarar `--color-black` con un valor distinto de `#000000` en `:root`, ya que sobrescribe la utilidad `bg-black`. Para tonos carbón usar `--color-charcoal`.
 
 ### Escala de Tamaños y Pesos Fluent 2
 | Nivel Jerárquico | Tamaño | Altura de Línea | Peso | Color | Uso |

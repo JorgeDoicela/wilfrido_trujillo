@@ -108,7 +108,7 @@ export class DatabaseCorpusSeederService implements OnApplicationBootstrap {
         accessCode: 'CONF-IA',
         title: 'Conferencia: Inteligencia Artificial y Soberanía',
         description:
-          'Taller magistral sobre soberanía tecnológica, agentes de IA locales y desarrollo de software moderno.',
+          'Taller sobre soberanía tecnológica, agentes de IA locales y desarrollo de software moderno.',
         type: WorkspaceType.EVENTO,
         inductionVideoUrl: null,
       },
@@ -487,11 +487,11 @@ export class DatabaseCorpusSeederService implements OnApplicationBootstrap {
       },
       {
         workspaceCode: 'CONF-IA',
-        title: 'Presentación Magistral: Arquitecturas de Agentes Locales y Soberanía de Datos',
+        title: 'Presentación: Arquitecturas de Agentes Locales y Soberanía de Datos',
         filename: 'slides-conferencia-ia-soberania-2026.pdf',
         fileType: 'pdf',
         isLockedUntilTestPass: false,
-        heading: 'CONFERENCIA MAGISTRAL: INTELIGENCIA ARTIFICIAL Y SOBERANÍA TECNOLÓGICA',
+        heading: 'CONFERENCIA: INTELIGENCIA ARTIFICIAL Y SOBERANÍA TECNOLÓGICA',
         sections: [
           {
             subtitle: '1. ARQUITECTURA DE SISTEMAS AUTÓNOMOS Y AUDITORÍA LOCAL',
