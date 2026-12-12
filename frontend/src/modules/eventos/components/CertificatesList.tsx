@@ -1,4 +1,4 @@
-﻿import { useState } from 'react';
+import { useState } from 'react';
 import { Download, ShieldCheck } from 'lucide-react';
 import { certificatesApi } from '../api/certificates.api';
 import type { Certificate } from '@/shared/types/certificate.types';

@@ -1,4 +1,4 @@
-﻿import { useState } from 'react';
+import { useState } from 'react';
 import { Award, AlertCircle } from 'lucide-react';
 import { certificatesApi } from '../api/certificates.api';
 import {
