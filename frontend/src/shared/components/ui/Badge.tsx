@@ -1,4 +1,4 @@
-import React from 'react';
+﻿import React from 'react';
 
 export interface BadgeProps extends React.HTMLAttributes<HTMLSpanElement> {
   variant?: 'success' | 'warning' | 'danger' | 'info' | 'purple' | 'neutral';
@@ -20,7 +20,7 @@ export function Badge({
     danger: 'ui-badge-danger',
     info: 'ui-badge-info',
     purple: 'bg-purple-500/15 border border-purple-500/30 text-purple-200',
-    neutral: 'bg-white/[0.06] border border-white/15 text-[#C4C4C4]',
+    neutral: 'bg-white/[0.06] border border-white/15 text-ink-muted',
   };
 
   const sizeClasses = {

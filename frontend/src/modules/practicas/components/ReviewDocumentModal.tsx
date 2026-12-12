@@ -1,4 +1,4 @@
-import { useState } from 'react';
+﻿import { useState } from 'react';
 import {
   CheckCircle2,
   AlertTriangle,
@@ -39,8 +39,10 @@ export function ReviewDocumentModal({
   onClose,
   onSuccess,
 }: ReviewDocumentModalProps) {
-  const [status, setStatus] = useState<SubmissionStatus>('approved');
-  const [feedbackNotes, setFeedbackNotes] = useState('');
+  const [status, setStatus] = useState<SubmissionStatus>(
+    submission?.status === 'observed' ? 'observed' : 'approved',
+  );
+  const [feedbackNotes, setFeedbackNotes] = useState(submission?.feedbackNotes || '');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isAuditing, setIsAuditing] = useState(false);
   const [localAudit, setLocalAudit] = useState<DocumentAuditResult | null>(
@@ -62,21 +64,12 @@ export function ReviewDocumentModal({
           .join('\n');
         setFeedbackNotes(suggestedNotes);
       }
-    } catch {
-      const fallbackResult: DocumentAuditResult = {
-        isValid: true,
-        score: 85,
-        status: 'passed',
-        numPages: 4,
-        characterCount: 3420,
-        missingFields: [],
-        observations: [
-          'Documento con estructura formal validada.',
-          'Se detectaron objetivos generales y específicos.',
-          'Firmas de responsabilidad identificadas.',
-        ],
-      };
-      setLocalAudit(fallbackResult);
+    } catch (err: unknown) {
+      const error = err as { response?: { data?: { message?: string | string[] } } };
+      const msg = error.response?.data?.message;
+      setErrorMessage(
+        Array.isArray(msg) ? msg.join(', ') : msg || 'No se pudo ejecutar la auditoría del documento.',
+      );
     } finally {
       setIsAuditing(false);
     }
@@ -101,17 +94,12 @@ export function ReviewDocumentModal({
       });
       onSuccess(updated);
       onClose();
-    } catch {
-      const updated: DocumentSubmission = {
-        ...submission,
-        status,
-        feedbackNotes: feedbackNotes.trim() || null,
-        approvedAt: status === 'approved' ? new Date().toISOString() : null,
-        auditResult: currentAudit,
-        auditScore: currentAudit?.score ?? null,
-      };
-      onSuccess(updated);
-      onClose();
+    } catch (err: unknown) {
+      const error = err as { response?: { data?: { message?: string | string[] } } };
+      const msg = error.response?.data?.message;
+      setErrorMessage(
+        Array.isArray(msg) ? msg.join(', ') : msg || 'No se pudo registrar el dictamen en el servidor.',
+      );
     } finally {
       setIsSubmitting(false);
     }
@@ -127,7 +115,7 @@ export function ReviewDocumentModal({
         </div>
         <div>
           <ModalTitle>Revisión y Dictamen Documental</ModalTitle>
-          <p className="text-xs text-[#C4C4C4] font-normal">
+          <p className="text-xs text-ink-muted font-normal">
             Estudiante: {student ? `${student.fullName} (${student.email})` : 'Inscrito'}
           </p>
         </div>
@@ -144,7 +132,7 @@ export function ReviewDocumentModal({
 
           {/* Resumen del Documento */}
           <div className="bg-white/[0.04] border border-white/10 rounded-2xl p-4">
-            <span className="text-[11px] font-semibold text-[#C4C4C4] block mb-1 uppercase tracking-wider">
+            <span className="text-[11px] font-semibold text-ink-muted block mb-1 uppercase tracking-wider">
               Documento Entregado
             </span>
             <p className="text-sm font-bold text-white">{submission.documentTitle}</p>
@@ -178,8 +166,8 @@ export function ReviewDocumentModal({
 
             {!currentAudit ? (
               <div className="flex flex-col items-center justify-center p-4 border border-dashed border-white/15 rounded-xl bg-white/[0.02] text-center gap-2">
-                <FileCheck2 className="w-6 h-6 text-[#C4C4C4]" />
-                <p className="text-xs text-[#C4C4C4]">
+                <FileCheck2 className="w-6 h-6 text-ink-muted" />
+                <p className="text-xs text-ink-muted">
                   Valida automáticamente legibilidad, páginas mínimas y secciones obligatorias.
                 </p>
                 <Button
@@ -220,7 +208,7 @@ export function ReviewDocumentModal({
                     <span className="text-xs font-mono font-bold text-white">
                       {currentAudit.score}/100 pts
                     </span>
-                    <span className="text-[10px] text-[#C4C4C4]">
+                    <span className="text-[10px] text-ink-muted">
                       ({currentAudit.numPages} págs • {currentAudit.characterCount} chars)
                     </span>
                   </div>
@@ -243,7 +231,7 @@ export function ReviewDocumentModal({
                 {/* Lista de Observaciones */}
                 {currentAudit.observations.length > 0 && (
                   <div className="space-y-1 bg-white/[0.03] p-2.5 rounded-xl border border-white/10">
-                    <div className="flex items-center justify-between text-[11px] text-[#C4C4C4] mb-1">
+                    <div className="flex items-center justify-between text-[11px] text-ink-muted mb-1">
                       <span>Hallazgos del Análisis:</span>
                       <button
                         type="button"
@@ -261,7 +249,7 @@ export function ReviewDocumentModal({
                       </button>
                     </div>
                     {currentAudit.observations.map((obs, idx) => (
-                      <p key={idx} className="text-[11px] text-[#F0F0F3] flex items-start gap-1.5">
+                      <p key={idx} className="text-[11px] text-ink-primary flex items-start gap-1.5">
                         <span className="text-white/60 mt-0.5">•</span>
                         <span>{obs}</span>
                       </p>
@@ -284,11 +272,11 @@ export function ReviewDocumentModal({
                 className={`p-3 rounded-2xl border text-center transition-all cursor-pointer flex flex-col items-center gap-1.5 ${
                   status === 'approved'
                     ? 'bg-emerald-500/20 border-emerald-400/50 text-white shadow-lg shadow-emerald-500/10'
-                    : 'bg-white/[0.03] border-white/10 text-[#C4C4C4] hover:text-white hover:bg-white/[0.06]'
+                    : 'bg-white/[0.03] border-white/10 text-ink-muted hover:text-white hover:bg-white/[0.06]'
                 }`}
               >
                 <CheckCircle2
-                  className={`w-5 h-5 ${status === 'approved' ? 'text-emerald-400' : 'text-[#C4C4C4]'}`}
+                  className={`w-5 h-5 ${status === 'approved' ? 'text-emerald-400' : 'text-ink-muted'}`}
                 />
                 <span className="text-xs font-bold">Aprobar Entrega</span>
               </button>
@@ -299,11 +287,11 @@ export function ReviewDocumentModal({
                 className={`p-3 rounded-2xl border text-center transition-all cursor-pointer flex flex-col items-center gap-1.5 ${
                   status === 'observed'
                     ? 'bg-amber-500/20 border-amber-400/50 text-white shadow-lg shadow-amber-500/10'
-                    : 'bg-white/[0.03] border-white/10 text-[#C4C4C4] hover:text-white hover:bg-white/[0.06]'
+                    : 'bg-white/[0.03] border-white/10 text-ink-muted hover:text-white hover:bg-white/[0.06]'
                 }`}
               >
                 <AlertTriangle
-                  className={`w-5 h-5 ${status === 'observed' ? 'text-amber-400' : 'text-[#C4C4C4]'}`}
+                  className={`w-5 h-5 ${status === 'observed' ? 'text-amber-400' : 'text-ink-muted'}`}
                 />
                 <span className="text-xs font-bold">Emitir Observaciones</span>
               </button>

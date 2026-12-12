@@ -25,7 +25,7 @@ export function CardHeader({ children, className = '', ...props }: React.HTMLAtt
 
 export function CardTitle({ children, className = '', ...props }: React.HTMLAttributes<HTMLHeadingElement>) {
   return (
-    <h3 className={`text-sm font-semibold text-white tracking-tight ${className}`} {...props}>
+    <h3 className={`text-sm font-semibold text-ink-primary tracking-tight ${className}`} {...props}>
       {children}
     </h3>
   );
@@ -33,7 +33,7 @@ export function CardTitle({ children, className = '', ...props }: React.HTMLAttr
 
 export function CardDescription({ children, className = '', ...props }: React.HTMLAttributes<HTMLParagraphElement>) {
   return (
-    <p className={`text-xs text-[#C4C4C4] leading-relaxed ${className}`} {...props}>
+    <p className={`text-xs text-ink-muted leading-relaxed ${className}`} {...props}>
       {children}
     </p>
   );

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+﻿import { useState } from 'react';
 import { Award, AlertCircle } from 'lucide-react';
 import { certificatesApi } from '../api/certificates.api';
 import {
@@ -59,22 +59,17 @@ export function IssueCertificateModal({
       });
 
       onSuccess(created);
+      setRecipientName('');
+      setRecipientEmail('');
+      setRecipientIdentification('');
+      setHours(40);
       onClose();
-    } catch {
-      // Fallback demo
-      const fallbackCert: Certificate = {
-        id: `cert-demo-${Date.now()}`,
-        workspaceId,
-        recipientName: recipientName.trim(),
-        recipientEmail: recipientEmail.trim(),
-        recipientIdentification: recipientIdentification.trim(),
-        hours: Number(hours),
-        verificationHash: `WT-DEMO-${Date.now().toString().slice(-8)}`,
-        pdfPath: null,
-        issuedAt: new Date().toISOString(),
-      };
-      onSuccess(fallbackCert);
-      onClose();
+    } catch (err: unknown) {
+      const error = err as { response?: { data?: { message?: string | string[] } } };
+      const msg = error.response?.data?.message;
+      setErrorMsg(
+        Array.isArray(msg) ? msg.join(', ') : msg || 'No se pudo emitir el certificado.',
+      );
     } finally {
       setIsSubmitting(false);
     }
@@ -88,7 +83,7 @@ export function IssueCertificateModal({
         </div>
         <div>
           <ModalTitle>Emitir Certificado Oficial</ModalTitle>
-          <p className="text-xs text-[#C4C4C4] font-normal truncate max-w-xs">{workspaceTitle}</p>
+          <p className="text-xs text-ink-muted font-normal truncate max-w-xs">{workspaceTitle}</p>
         </div>
       </ModalHeader>
 
@@ -138,7 +133,7 @@ export function IssueCertificateModal({
             className="max-w-xs"
           />
 
-          <div className="p-3.5 rounded-xl bg-white/[0.04] border border-white/10 text-[11px] text-[#C4C4C4] leading-relaxed">
+          <div className="p-3.5 rounded-xl bg-white/[0.04] border border-white/10 text-[11px] text-ink-muted leading-relaxed">
             Se generará automáticamente un documento PDF apaisado con código QR único y validación institucional de Wilfrido Trujillo.
           </div>
         </ModalContent>

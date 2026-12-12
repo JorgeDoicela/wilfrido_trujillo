@@ -1,4 +1,4 @@
-import { useState } from 'react';
+﻿import { useState } from 'react';
 import { Plus, Trash2, CheckCircle2, HelpCircle, AlertCircle } from 'lucide-react';
 import { testsApi } from '../api/tests.api';
 import {
@@ -156,7 +156,7 @@ export function CreateTestModal({
         </div>
         <div>
           <ModalTitle>Configurar Examen Dinámico</ModalTitle>
-          <p className="text-xs text-[#C4C4C4] font-normal">Espacio: {workspaceTitle}</p>
+          <p className="text-xs text-ink-muted font-normal">Espacio: {workspaceTitle}</p>
         </div>
       </ModalHeader>
 
@@ -244,7 +244,7 @@ export function CreateTestModal({
                   <button
                     type="button"
                     onClick={() => handleRemoveQuestion(qIdx)}
-                    className="text-[#C4C4C4] hover:text-rose-400 p-1.5 rounded-lg hover:bg-white/10 transition-colors cursor-pointer"
+                    className="text-ink-muted hover:text-rose-400 p-1.5 rounded-lg hover:bg-white/10 transition-colors cursor-pointer"
                     title="Eliminar pregunta"
                   >
                     <Trash2 className="w-4 h-4" />
@@ -252,7 +252,7 @@ export function CreateTestModal({
                 </div>
 
                 <div className="space-y-2 pt-1">
-                  <p className="text-[11px] text-[#C4C4C4]">
+                  <p className="text-[11px] text-ink-muted">
                     Opciones (marca el círculo de la respuesta correcta):
                   </p>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -264,7 +264,7 @@ export function CreateTestModal({
                           className={`flex items-center gap-2 p-2.5 rounded-xl border transition-all ${
                             isCorrect
                               ? 'bg-white/15 border-white/35 text-white ring-1 ring-white/20'
-                              : 'bg-white/[0.03] border-white/10 text-[#F0F0F3]'
+                              : 'bg-white/[0.03] border-white/10 text-ink-primary'
                           }`}
                         >
                           <button
@@ -272,7 +272,7 @@ export function CreateTestModal({
                             onClick={() => handleCorrectOptionChange(qIdx, optIdx)}
                             className={`h-5 w-5 rounded-full border flex items-center justify-center transition-colors cursor-pointer flex-shrink-0 ${
                               isCorrect
-                                ? 'bg-white border-white text-[#1C2451]'
+                                ? 'bg-white border-white text-surface-noir'
                                 : 'border-white/30 hover:border-white/60'
                             }`}
                           >
@@ -283,7 +283,7 @@ export function CreateTestModal({
                             value={opt}
                             onChange={(e) => handleOptionChange(qIdx, optIdx, e.target.value)}
                             placeholder={`Opción ${String.fromCharCode(65 + optIdx)}`}
-                            className="bg-transparent text-xs w-full text-white focus:outline-none placeholder:text-[#C4C4C4]/50"
+                            className="bg-transparent text-xs w-full text-white focus:outline-none placeholder:text-ink-muted/50"
                           />
                         </div>
                       );

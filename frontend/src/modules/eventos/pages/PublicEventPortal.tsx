@@ -12,11 +12,14 @@ import {
   MessageSquare,
 } from 'lucide-react';
 import { eventsApi } from '../api/events.api';
+import { certificatesApi } from '../api/certificates.api';
 import { Card } from '@/shared/components/ui/Card';
 import { Badge } from '@/shared/components/ui/Badge';
 import { Button } from '@/shared/components/ui/Button';
 import { Input, Textarea } from '@/shared/components/ui/Input';
 import { AmbientBackground } from '@/shared/components/AmbientBackground';
+import { BrandLogo } from '@/shared/components/BrandLogo';
+import { GlassScrollbar } from '@/shared/components/ui/GlassScrollbar';
 import type { PublicEvent } from '@/shared/types/event.types';
 
 interface PublicEventPortalProps {
@@ -36,6 +39,9 @@ export function PublicEventPortal({ accessCode, onBackToApp }: PublicEventPortal
   const [comments, setComments] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const [isClaimingCert, setIsClaimingCert] = useState(false);
+  const [claimedCertCode, setClaimedCertCode] = useState<string | null>(null);
+  const [claimError, setClaimError] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   useEffect(() => {
@@ -45,37 +51,13 @@ export function PublicEventPortal({ accessCode, onBackToApp }: PublicEventPortal
         const data = await eventsApi.getPublicEvent(accessCode);
         setEventData(data);
       } catch {
-        setEventData({
-          id: 'event-demo-1',
-          title: 'Conferencia: Inteligencia Artificial en Educación Superior',
-          description:
-            'Taller y ponencia sobre adopción de herramientas de IA generativa, ética académica y normativa RRA.',
-          type: 'EVENTO',
-          accessCode: accessCode.toUpperCase(),
-          createdAt: new Date().toISOString(),
-          resources: [
-            {
-              id: 'res-slide-1',
-              title: 'Diapositivas Oficiales de la Ponencia (PDF)',
-              fileType: 'pdf',
-              isLocked: false,
-              downloadUrl: '#',
-            },
-            {
-              id: 'res-slide-2',
-              title: 'Guía Rápida de Prompts Académicos (PDF)',
-              fileType: 'pdf',
-              isLocked: false,
-              downloadUrl: '#',
-            },
-          ],
-        });
+        setEventData(null);
       } finally {
         setIsLoading(false);
       }
     };
 
-    loadEvent();
+    void loadEvent();
   }, [accessCode]);
 
   const handleSubmitSurvey = async (e: React.FormEvent) => {
@@ -104,19 +86,46 @@ export function PublicEventPortal({ accessCode, onBackToApp }: PublicEventPortal
         comments: comments.trim() || undefined,
       });
       setIsSubmitted(true);
-    } catch {
-      setIsSubmitted(true);
+    } catch (err: unknown) {
+      const error = err as { response?: { data?: { message?: string | string[] } } };
+      const msg = error.response?.data?.message;
+      setErrorMessage(
+        Array.isArray(msg)
+          ? msg.join(', ')
+          : msg || 'No se pudo registrar la encuesta. Intenta nuevamente.',
+      );
     } finally {
       setIsSubmitting(false);
     }
   };
 
+  const handleClaimCertificate = async () => {
+    setClaimError(null);
+    try {
+      setIsClaimingCert(true);
+      const cert = await certificatesApi.claim(accessCode, {
+        recipientName: attendeeName.trim(),
+        recipientEmail: attendeeEmail.trim().toLowerCase(),
+        recipientIdentification: attendeeIdentification.trim() || undefined,
+      });
+      setClaimedCertCode(cert.verificationHash);
+      await certificatesApi.download(
+        cert.id,
+        `Certificado_${cert.recipientName.replace(/\s+/g, '_')}.pdf`,
+      );
+    } catch {
+      setClaimError('No se pudo generar o descargar el certificado en este momento.');
+    } finally {
+      setIsClaimingCert(false);
+    }
+  };
+
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-[#1C2451] flex items-center justify-center p-6 text-white text-center">
+      <div className="min-h-screen bg-surface-noir flex items-center justify-center p-6 text-white text-center">
         <div>
           <Loader2 className="w-8 h-8 animate-spin text-white mx-auto mb-3" />
-          <p className="text-sm text-[#C4C4C4]">Cargando portal del evento...</p>
+          <p className="text-sm text-ink-muted">Cargando portal del evento...</p>
         </div>
       </div>
     );
@@ -124,11 +133,11 @@ export function PublicEventPortal({ accessCode, onBackToApp }: PublicEventPortal
 
   if (!eventData) {
     return (
-      <div className="min-h-screen bg-[#1C2451] flex items-center justify-center p-6 text-white text-center">
+      <div className="min-h-screen bg-surface-noir flex items-center justify-center p-6 text-white text-center">
         <Card className="max-w-md p-8">
           <AlertCircle className="w-10 h-10 text-rose-400 mx-auto mb-3" />
           <h3 className="text-lg font-bold mb-2">Evento no encontrado</h3>
-          <p className="text-xs text-[#C4C4C4] mb-6">
+          <p className="text-xs text-ink-muted mb-6">
             El código &quot;{accessCode}&quot; no corresponde a ningún evento activo.
           </p>
           {onBackToApp && (
@@ -142,20 +151,29 @@ export function PublicEventPortal({ accessCode, onBackToApp }: PublicEventPortal
   }
 
   return (
-    <div className="min-h-screen text-white py-8 px-4 sm:px-6 relative selection:bg-white/20 selection:text-white">
+    <div className="min-h-screen bg-surface-noir text-ink-primary py-8 px-4 sm:px-6 relative selection:bg-brand/40 selection:text-white">
       <AmbientBackground />
+      <GlassScrollbar topOffsetPx={10} />
       <div className="relative z-10 max-w-xl mx-auto space-y-6">
-        {onBackToApp && (
-          <Button
-            type="button"
-            variant="secondary"
-            size="sm"
-            onClick={onBackToApp}
-            className="gap-2"
-          >
-            <ArrowLeft className="w-4 h-4" /> Regresar al Ecosistema
-          </Button>
-        )}
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5">
+            <BrandLogo size={26} />
+            <span className="text-sm font-medium tracking-[-0.02em] text-ink-primary">
+              Wilfrido Trujillo
+            </span>
+          </div>
+          {onBackToApp && (
+            <Button
+              type="button"
+              variant="secondary"
+              size="sm"
+              onClick={onBackToApp}
+              className="gap-2"
+            >
+              <ArrowLeft className="w-4 h-4" /> Volver al inicio
+            </Button>
+          )}
+        </div>
 
         {/* Encabezado del Evento */}
         <Card className="p-6 sm:p-8 shadow-2xl relative overflow-hidden text-center sm:text-left">
@@ -169,17 +187,17 @@ export function PublicEventPortal({ accessCode, onBackToApp }: PublicEventPortal
             {eventData.title}
           </h1>
 
-          <p className="text-xs sm:text-sm text-[#C4C4C4] leading-relaxed mb-4">
+          <p className="text-xs sm:text-sm text-ink-muted leading-relaxed mb-4">
             {eventData.description || 'Conferencia y taller dictado por Wilfrido Trujillo.'}
           </p>
 
-          <div className="flex items-center justify-center sm:justify-start gap-3 flex-wrap text-xs text-[#C4C4C4] border-t border-white/10 pt-4">
+          <div className="flex items-center justify-center sm:justify-start gap-3 flex-wrap text-xs text-ink-muted border-t border-white/10 pt-4">
             <span className="flex items-center gap-1.5">
               <Calendar className="w-4 h-4 text-white" />
               Código: <strong className="text-white font-mono">{eventData.accessCode}</strong>
             </span>
             <span>•</span>
-            <span className="text-[#F0F0F3]">Coordinación Wilfrido Trujillo</span>
+            <span className="text-ink-primary">Coordinación Wilfrido Trujillo</span>
           </div>
         </Card>
 
@@ -191,13 +209,13 @@ export function PublicEventPortal({ accessCode, onBackToApp }: PublicEventPortal
             </div>
             <div>
               <h3 className="text-sm font-bold text-white tracking-tight">Material de Apoyo y Diapositivas</h3>
-              <p className="text-[11px] text-[#C4C4C4]">Descarga directa para los asistentes</p>
+              <p className="text-[11px] text-ink-muted">Descarga directa para los asistentes</p>
             </div>
           </div>
 
           <div className="space-y-2.5">
             {eventData.resources.length === 0 ? (
-              <p className="text-xs text-[#C4C4C4] text-center py-2">
+              <p className="text-xs text-ink-muted text-center py-2">
                 No hay diapositivas adjuntas todavía.
               </p>
             ) : (
@@ -216,12 +234,6 @@ export function PublicEventPortal({ accessCode, onBackToApp }: PublicEventPortal
                   <a
                     href={res.downloadUrl}
                     download
-                    onClick={(e) => {
-                      if (res.downloadUrl === '#') {
-                        e.preventDefault();
-                        alert(`Descargando material: ${res.title}`);
-                      }
-                    }}
                     className="ui-btn ui-btn-primary text-xs py-1.5 px-3 flex-shrink-0"
                   >
                     <Download className="w-3.5 h-3.5 mr-1" /> Descargar
@@ -240,15 +252,38 @@ export function PublicEventPortal({ accessCode, onBackToApp }: PublicEventPortal
                 <CheckCircle2 className="w-8 h-8" />
               </div>
               <h3 className="text-lg font-bold text-white">¡Asistencia y Encuesta Registrada!</h3>
-              <p className="text-xs text-[#C4C4C4] max-w-sm mx-auto leading-relaxed">
-                Gracias, <strong className="text-white">{attendeeName}</strong>. Tu opinión contribuye a la
-                mejora continua. Tu constancia y certificado digital con código QR estarán disponibles para descarga.
+              <p className="text-xs text-ink-muted max-w-sm mx-auto leading-relaxed">
+                Gracias, <strong className="text-white">{attendeeName}</strong>. Tu asistencia y evaluación han sido registradas.
               </p>
-              <div className="pt-2">
+              {claimError && (
+                <div className="p-2.5 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-200 text-xs max-w-sm mx-auto">
+                  {claimError}
+                </div>
+              )}
+              {claimedCertCode && (
+                <p className="text-xs text-emerald-300 font-mono">
+                  Código de verificación: {claimedCertCode}
+                </p>
+              )}
+              <div className="flex flex-col items-center gap-2.5 pt-2">
+                <Button
+                  type="button"
+                  variant="primary"
+                  size="sm"
+                  isLoading={isClaimingCert}
+                  onClick={() => void handleClaimCertificate()}
+                  className="gap-2"
+                >
+                  <Download className="w-3.5 h-3.5" /> Descargar Certificado PDF
+                </Button>
                 <button
                   type="button"
-                  onClick={() => setIsSubmitted(false)}
-                  className="text-xs text-white hover:underline cursor-pointer"
+                  onClick={() => {
+                    setIsSubmitted(false);
+                    setClaimedCertCode(null);
+                    setClaimError(null);
+                  }}
+                  className="text-xs text-ink-muted hover:text-white hover:underline cursor-pointer"
                 >
                   Enviar otra respuesta
                 </button>
@@ -262,7 +297,7 @@ export function PublicEventPortal({ accessCode, onBackToApp }: PublicEventPortal
                 </div>
                 <div>
                   <h3 className="text-sm font-bold text-white tracking-tight">Encuesta Rápida de Satisfacción (1 min)</h3>
-                  <p className="text-[11px] text-[#C4C4C4]">
+                  <p className="text-[11px] text-ink-muted">
                     Registra tu asistencia y evalúa la calidad del taller
                   </p>
                 </div>
@@ -323,7 +358,7 @@ export function PublicEventPortal({ accessCode, onBackToApp }: PublicEventPortal
                     </button>
                   ))}
                 </div>
-                <span className="text-[11px] text-[#C4C4C4] block font-medium">
+                <span className="text-[11px] text-ink-muted block font-medium">
                   {rating === 5
                     ? '¡Excelente!'
                     : rating === 4
@@ -348,8 +383,8 @@ export function PublicEventPortal({ accessCode, onBackToApp }: PublicEventPortal
                         onClick={() => setClarityRating(v)}
                         className={`h-7 w-7 rounded-lg font-bold text-xs transition-all cursor-pointer ${
                           v <= clarityRating
-                            ? 'bg-white text-[#1C2451] shadow-xs'
-                            : 'bg-white/[0.04] border border-white/10 text-[#C4C4C4]'
+                            ? 'bg-white text-surface-noir shadow-xs'
+                            : 'bg-white/[0.04] border border-white/10 text-ink-muted'
                         }`}
                       >
                         {v}
@@ -368,8 +403,8 @@ export function PublicEventPortal({ accessCode, onBackToApp }: PublicEventPortal
                         onClick={() => setApplicableRating(v)}
                         className={`h-7 w-7 rounded-lg font-bold text-xs transition-all cursor-pointer ${
                           v <= applicableRating
-                            ? 'bg-white text-[#1C2451] shadow-xs'
-                            : 'bg-white/[0.04] border border-white/10 text-[#C4C4C4]'
+                            ? 'bg-white text-surface-noir shadow-xs'
+                            : 'bg-white/[0.04] border border-white/10 text-ink-muted'
                         }`}
                       >
                         {v}
@@ -401,7 +436,7 @@ export function PublicEventPortal({ accessCode, onBackToApp }: PublicEventPortal
         </Card>
 
         {/* Footer */}
-        <footer className="text-center text-[11px] text-[#C4C4C4] pt-2 pb-6">
+        <footer className="text-center text-[11px] text-ink-muted pt-2 pb-6">
           Wilfrido Trujillo &copy; {new Date().getFullYear()}
         </footer>
       </div>

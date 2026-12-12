@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+﻿import React, { useEffect } from 'react';
 import { X } from 'lucide-react';
 
 export interface ModalProps {
@@ -48,11 +48,11 @@ export const Modal: React.FC<ModalProps> = ({
     <div
       role="dialog"
       aria-modal="true"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#1C2451]/65 backdrop-blur-xl animate-fadeIn"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-surface-noir/65 backdrop-blur-xl animate-fadeIn"
       onClick={onClose}
     >
       <div
-        className={`relative w-full ${maxWidthMap[maxWidth]} glass-modal p-6 sm:p-7 flex flex-col gap-4 text-[#F0F0F3] ${className}`}
+        className={`relative w-full ${maxWidthMap[maxWidth]} glass-modal p-6 sm:p-7 flex flex-col gap-4 text-ink-primary ${className}`}
         onClick={(e) => e.stopPropagation()}
       >
         {children}
@@ -80,7 +80,7 @@ export const ModalHeader: React.FC<ModalHeaderProps> = ({
           type="button"
           onClick={onClose}
           aria-label="Cerrar modal"
-          className="text-[#C4C4C4] hover:text-white p-1.5 rounded-full hover:bg-white/15 transition-colors cursor-pointer"
+          className="text-ink-muted hover:text-white p-1.5 rounded-full hover:bg-white/15 transition-colors cursor-pointer"
         >
           <X className="w-4 h-4" />
         </button>

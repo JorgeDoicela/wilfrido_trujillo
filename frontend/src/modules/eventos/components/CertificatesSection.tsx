@@ -1,4 +1,4 @@
-import React from 'react';
+﻿import React from 'react';
 import { Award, Plus } from 'lucide-react';
 import { Can } from '@/shared/components/Can';
 import { CertificatesList } from './CertificatesList';
@@ -27,7 +27,7 @@ export const CertificatesSection: React.FC<CertificatesSectionProps> = ({
               Emisión de Certificados PDF con Verificación QR
             </h3>
           </div>
-          <p className="text-xs text-[#C4C4C4] mt-0.5">
+          <p className="text-xs text-ink-muted mt-0.5">
             Certificados oficiales con firma de Wilfrido Trujillo y código QR de validación en línea.
           </p>
         </div>

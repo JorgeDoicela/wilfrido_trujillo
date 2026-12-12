@@ -8,6 +8,11 @@ export interface Certificate {
   verificationHash: string;
   pdfPath: string | null;
   issuedAt: string;
+  workspace?: {
+    id: string;
+    title: string;
+    accessCode: string;
+  };
 }
 
 export interface IssueCertificatePayload {
@@ -16,6 +21,12 @@ export interface IssueCertificatePayload {
   recipientEmail: string;
   recipientIdentification?: string;
   hours?: number;
+}
+
+export interface ClaimCertificatePayload {
+  recipientName: string;
+  recipientEmail: string;
+  recipientIdentification?: string;
 }
 
 export interface CertificateVerificationResult {

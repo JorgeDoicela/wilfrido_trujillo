@@ -2,12 +2,31 @@ import { api } from '@/shared/lib/api';
 import type {
   Certificate,
   IssueCertificatePayload,
+  ClaimCertificatePayload,
   CertificateVerificationResult,
 } from '@/shared/types/certificate.types';
 
 export const certificatesApi = {
   async issue(payload: IssueCertificatePayload): Promise<Certificate> {
     const response = await api.post<Certificate>('/certificates/issue', payload);
+    return response.data;
+  },
+
+  async claim(code: string, payload: ClaimCertificatePayload): Promise<Certificate> {
+    const response = await api.post<Certificate>(
+      `/certificates/claim/${code.trim().toUpperCase()}`,
+      payload,
+    );
+    return response.data;
+  },
+
+  async getAll(): Promise<Certificate[]> {
+    const response = await api.get<Certificate[]>('/certificates');
+    return response.data;
+  },
+
+  async getMine(): Promise<Certificate[]> {
+    const response = await api.get<Certificate[]>('/certificates/my');
     return response.data;
   },
 

@@ -1,4 +1,4 @@
-import React, { forwardRef } from 'react';
+﻿import React, { forwardRef } from 'react';
 
 export interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
   label?: string;
@@ -13,7 +13,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
     return (
       <div className="w-full flex flex-col gap-1.5">
         {label && (
-          <label htmlFor={inputId} className="text-xs font-medium text-[#F0F0F3]">
+          <label htmlFor={inputId} className="text-xs font-medium text-ink-primary">
             {label}
           </label>
         )}
@@ -25,7 +25,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
         />
         {error && <span className="text-[11px] font-medium text-rose-300">{error}</span>}
         {helperText && !error && (
-          <span className="text-[11px] text-[#C4C4C4]">{helperText}</span>
+          <span className="text-[11px] text-ink-muted">{helperText}</span>
         )}
       </div>
     );
@@ -47,7 +47,7 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
     return (
       <div className="w-full flex flex-col gap-1.5">
         {label && (
-          <label htmlFor={textareaId} className="text-xs font-medium text-[#F0F0F3]">
+          <label htmlFor={textareaId} className="text-xs font-medium text-ink-primary">
             {label}
           </label>
         )}
@@ -59,7 +59,7 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
         />
         {error && <span className="text-[11px] font-medium text-rose-300">{error}</span>}
         {helperText && !error && (
-          <span className="text-[11px] text-[#C4C4C4]">{helperText}</span>
+          <span className="text-[11px] text-ink-muted">{helperText}</span>
         )}
       </div>
     );
@@ -82,21 +82,21 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
     return (
       <div className="w-full flex flex-col gap-1.5">
         {label && (
-          <label htmlFor={selectId} className="text-xs font-medium text-[#F0F0F3]">
+          <label htmlFor={selectId} className="text-xs font-medium text-ink-primary">
             {label}
           </label>
         )}
         <select
           ref={ref}
           id={selectId}
-          className={`ui-input cursor-pointer [&>option]:bg-[#1C2451] [&>option]:text-[#F0F0F3] ${error ? 'border-rose-400/80 focus:border-rose-400 focus:ring-rose-500/30' : ''} ${className}`}
+          className={`ui-input cursor-pointer [&>option]:bg-surface-noir [&>option]:text-ink-primary ${error ? 'border-rose-400/80 focus:border-rose-400 focus:ring-rose-500/30' : ''} ${className}`}
           {...props}
         >
           {children}
         </select>
         {error && <span className="text-[11px] font-medium text-rose-300">{error}</span>}
         {helperText && !error && (
-          <span className="text-[11px] text-[#C4C4C4]">{helperText}</span>
+          <span className="text-[11px] text-ink-muted">{helperText}</span>
         )}
       </div>
     );

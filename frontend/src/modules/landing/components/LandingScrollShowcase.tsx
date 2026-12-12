@@ -424,11 +424,7 @@ export const LandingScrollShowcase: React.FC<LandingScrollShowcaseProps> = ({
                 <span>Validación QR y registro de acreditaciones</span>
                 <button
                   type="button"
-                  onClick={() =>
-                    onVerifyCertificate(
-                      'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855',
-                    )
-                  }
+                  onClick={() => onVerifyCertificate('WT-2026-CONF-8A4F')}
                   className="text-white/90 underline underline-offset-4 hover:text-white transition-colors cursor-pointer"
                 >
                   Probar consulta de ejemplo

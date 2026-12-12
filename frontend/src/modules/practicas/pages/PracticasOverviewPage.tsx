@@ -1,12 +1,13 @@
-import React from 'react';
+﻿import React from 'react';
 import {
   Video,
   HelpCircle,
   FolderArchive,
   FileCheck,
   Plus,
-  QrCode,
   Check,
+  ArrowLeft,
+  KeyRound,
 } from 'lucide-react';
 import { InductionVideoPlayer } from '../components/InductionVideoPlayer';
 import { QuestionnaireTest } from '../components/QuestionnaireTest';
@@ -15,7 +16,7 @@ import { DocumentDropzone } from '../components/DocumentDropzone';
 import { MySubmissionsList } from '../components/MySubmissionsList';
 import { SubmissionsReviewTable } from '../components/SubmissionsReviewTable';
 import { Can } from '@/shared/components/Can';
-import { useAuth } from '@/shared/hooks/useAuth';
+import { usePermission } from '@/shared/hooks/usePermission';
 import type { Workspace } from '@/shared/types/workspace.types';
 import type { Test, TestResult } from '@/shared/types/test.types';
 import type { ResourceFile } from '@/shared/types/resource.types';
@@ -23,6 +24,9 @@ import type { DocumentSubmission } from '@/shared/types/document.types';
 
 export interface PracticasOverviewPageProps {
   workspace: Workspace;
+  isEnrolled?: boolean;
+  onJoinCurrentWorkspace?: () => Promise<void>;
+  onBackToCatalog?: () => void;
   inductionWatched: boolean;
   onInductionComplete?: () => void;
   activeTest: Test | null;
@@ -39,11 +43,13 @@ export interface PracticasOverviewPageProps {
   isLoadingSubmissions: boolean;
   onUploadSuccess: (submission: DocumentSubmission) => void;
   onOpenReviewSubmission?: (submission: DocumentSubmission) => void;
-  onOpenQrModal?: () => void;
 }
 
 export const PracticasOverviewPage: React.FC<PracticasOverviewPageProps> = ({
   workspace,
+  isEnrolled = true,
+  onJoinCurrentWorkspace,
+  onBackToCatalog,
   inductionWatched,
   onInductionComplete,
   activeTest,
@@ -60,9 +66,21 @@ export const PracticasOverviewPage: React.FC<PracticasOverviewPageProps> = ({
   isLoadingSubmissions,
   onUploadSuccess,
   onOpenReviewSubmission,
-  onOpenQrModal,
 }) => {
-  const { user } = useAuth();
+  const canManageResources = usePermission('resource:manage');
+  const canReviewDocuments = usePermission('document:review');
+  const isVinculacion = workspace.type === 'VINCULACION';
+  const [isJoining, setIsJoining] = React.useState(false);
+
+  const handleJoin = async () => {
+    if (!onJoinCurrentWorkspace) return;
+    try {
+      setIsJoining(true);
+      await onJoinCurrentWorkspace();
+    } finally {
+      setIsJoining(false);
+    }
+  };
 
   const scrollToSection = (sectionId: string) => {
     const el = document.getElementById(sectionId);
@@ -122,19 +140,50 @@ export const PracticasOverviewPage: React.FC<PracticasOverviewPageProps> = ({
     <div className="flex flex-col gap-6 w-full">
       {/* Stepper Glassmorphism */}
       <div className="glass-card p-6 rounded-3xl shadow-2xl">
-        <div className="flex items-center justify-between pb-3.5 mb-5 border-b border-white/10">
+        <div className="flex items-center justify-between flex-wrap gap-3 pb-3.5 mb-5 border-b border-white/10">
           <div>
-            <span className="text-[11px] font-semibold text-[#C4C4C4] uppercase tracking-wider block">
+            {onBackToCatalog && (
+              <button
+                type="button"
+                onClick={onBackToCatalog}
+                className="text-xs text-ink-muted hover:text-white inline-flex items-center gap-1.5 transition-colors cursor-pointer mb-1.5"
+              >
+                <ArrowLeft className="w-3.5 h-3.5" />
+                <span>Volver al catálogo</span>
+              </button>
+            )}
+            <span className="text-[11px] font-semibold text-ink-muted uppercase tracking-wider block">
               Proceso Secuencial de Acreditación
             </span>
             <h2 className="text-base font-semibold text-white tracking-tight">
-              Flujo Guiado de Prácticas Preprofesionales
+              {isVinculacion
+                ? 'Flujo Guiado de Vinculación con la Sociedad'
+                : 'Flujo Guiado de Prácticas Preprofesionales'}
             </h2>
           </div>
-          <span className="text-xs font-medium text-[#C4C4C4] bg-white/10 px-3 py-1 rounded-full border border-white/15">
-            Régimen RRA CES 2026
+          <span className="text-xs font-mono text-ink-muted">
+            Código: {workspace.accessCode}
           </span>
         </div>
+
+        {!isEnrolled && !canReviewDocuments && onJoinCurrentWorkspace && (
+          <div className="mb-5 p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5 text-xs text-amber-200">
+              <KeyRound className="w-4 h-4 shrink-0" />
+              <span>
+                Aún no estás inscrito en este espacio. Inscríbete para registrar tu inducción, rendir la evaluación y subir evidencias.
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={() => void handleJoin()}
+              disabled={isJoining}
+              className="ui-btn ui-btn-primary text-xs h-8 px-3 shrink-0"
+            >
+              {isJoining ? 'Inscribiendo...' : 'Inscribirme ahora'}
+            </button>
+          </div>
+        )}
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
           {steps.map((st) => (
@@ -157,13 +206,13 @@ export const PracticasOverviewPage: React.FC<PracticasOverviewPageProps> = ({
                         st.isCompleted
                           ? 'bg-emerald-500 text-white shadow-xs'
                           : st.isActive
-                          ? 'bg-white text-[#1C2451] shadow-xs'
-                          : 'bg-white/10 text-[#C4C4C4]'
+                          ? 'bg-white text-surface-noir shadow-xs'
+                          : 'bg-white/10 text-ink-muted'
                       }`}
                     >
                       {st.isCompleted ? <Check className="w-3 h-3 stroke-[3]" /> : st.num}
                     </span>
-                    <span className="text-[11px] font-semibold text-[#C4C4C4]">
+                    <span className="text-[11px] font-semibold text-ink-muted">
                       Paso 0{st.num}
                     </span>
                   </div>
@@ -186,12 +235,12 @@ export const PracticasOverviewPage: React.FC<PracticasOverviewPageProps> = ({
                 <h4 className="text-xs font-semibold text-white">
                   {st.title}
                 </h4>
-                <p className="text-[11px] text-[#C4C4C4] mt-0.5 leading-tight">
+                <p className="text-[11px] text-ink-muted mt-0.5 leading-tight">
                   {st.desc}
                 </p>
               </div>
 
-              <div className="mt-3 pt-2 border-t border-white/10 text-[10px] font-mono text-[#F0F0F3]/80">
+              <div className="mt-3 pt-2 border-t border-white/10 text-[10px] font-mono text-ink-primary/80">
                 {st.meta}
               </div>
             </div>
@@ -205,23 +254,15 @@ export const PracticasOverviewPage: React.FC<PracticasOverviewPageProps> = ({
           <div className="flex items-center gap-2">
             <Video className="w-4 h-4 text-white" />
             <h3 className="text-sm font-semibold text-white">
-              Módulo 01: Inducción Legal con Tracking de Reproducción
+              Módulo 01: Inducción Normativa
             </h3>
-          </div>
-          <div className="flex items-center gap-2 flex-wrap">
-            <button
-              type="button"
-              onClick={onOpenQrModal}
-              title="Abrir portal público y código QR para asistentes móviles"
-              className="ui-btn ui-btn-secondary text-xs h-7.5 px-2.5"
-            >
-              <QrCode className="w-3.5 h-3.5" /> Portal QR & Asistentes
-            </button>
           </div>
         </div>
 
         <InductionVideoPlayer
+          key={workspace.id}
           workspaceId={workspace.id}
+          videoUrl={workspace.inductionVideoUrl}
           videoTitle={`Inducción Oficial: ${workspace.title}`}
           initialWatched={inductionWatched}
           onInductionComplete={onInductionComplete}
@@ -257,18 +298,20 @@ export const PracticasOverviewPage: React.FC<PracticasOverviewPageProps> = ({
         </div>
 
         {isLoadingTest ? (
-          <div className="p-8 text-center text-xs text-[#C4C4C4]">
+          <div className="p-8 text-center text-xs text-ink-muted">
             Cargando cuestionario de evaluación...
           </div>
         ) : activeTest ? (
           <QuestionnaireTest
+            key={activeTest.id}
             test={activeTest}
             inductionWatched={inductionWatched}
+            initialResult={testResult}
             onTestPassed={onTestPassed}
             onProceedToResources={() => scrollToSection('recursos-section')}
           />
         ) : (
-          <div className="p-6 text-center text-xs text-[#C4C4C4] bg-white/[0.03] rounded-xl border border-white/10">
+          <div className="p-6 text-center text-xs text-ink-muted bg-white/[0.03] rounded-xl border border-white/10">
             No hay evaluaciones configuradas para este espacio de trabajo.
           </div>
         )}
@@ -284,7 +327,7 @@ export const PracticasOverviewPage: React.FC<PracticasOverviewPageProps> = ({
                 Módulo 03: Plantillas Institucionales y Formatos Oficiales
               </h3>
             </div>
-            <p className="text-xs text-[#C4C4C4] mt-0.5">
+            <p className="text-xs text-ink-muted mt-0.5">
               Descarga directa de documentos oficiales. Las plantillas con candado requieren haber superado el test normativo.
             </p>
           </div>
@@ -301,11 +344,11 @@ export const PracticasOverviewPage: React.FC<PracticasOverviewPageProps> = ({
         </div>
 
         {isLoadingResources ? (
-          <div className="p-8 text-center text-xs text-[#C4C4C4]">
+          <div className="p-8 text-center text-xs text-ink-muted">
             Cargando repositorio de recursos...
           </div>
         ) : resources.length === 0 ? (
-          <div className="p-6 text-center text-xs text-[#C4C4C4] bg-white/[0.03] rounded-xl border border-white/10">
+          <div className="p-6 text-center text-xs text-ink-muted bg-white/[0.03] rounded-xl border border-white/10">
             No hay plantillas registradas en este espacio de trabajo.
           </div>
         ) : (
@@ -315,7 +358,7 @@ export const PracticasOverviewPage: React.FC<PracticasOverviewPageProps> = ({
                 key={res.id}
                 resource={res}
                 testPassed={testResult?.passed ?? false}
-                canManage={user?.roleKey === 'INGENIERO' || user?.roleKey === 'SUPERADMIN'}
+                canManage={canManageResources}
                 onDeleteSuccess={onDeleteResourceSuccess}
               />
             ))}
@@ -332,7 +375,7 @@ export const PracticasOverviewPage: React.FC<PracticasOverviewPageProps> = ({
               Módulo 04: Bandeja Oficial de Entregas & Auditoría Documental
             </h3>
           </div>
-          <p className="text-xs text-[#C4C4C4] mt-0.5">
+          <p className="text-xs text-ink-muted mt-0.5">
             Consignación de bitácoras firmadas, convenios legalizados y emisión de dictamen heurístico normativo.
           </p>
         </div>

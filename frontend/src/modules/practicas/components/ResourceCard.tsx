@@ -1,4 +1,4 @@
-import { useState } from 'react';
+﻿import { useState } from 'react';
 import {
   FileText,
   FileSpreadsheet,
@@ -85,7 +85,7 @@ export function ResourceCard({
     }
     return {
       label: 'Documento',
-      icon: <FileText className="w-4 h-4 text-[#C4C4C4]" />,
+      icon: <FileText className="w-4 h-4 text-ink-muted" />,
     };
   };
 
@@ -130,7 +130,7 @@ export function ResourceCard({
         </h4>
 
         {/* Descripción */}
-        <p className="text-[11px] text-[#C4C4C4] mb-3 leading-relaxed">
+        <p className="text-[11px] text-ink-muted mb-3 leading-relaxed">
           {isLocked
             ? 'Requiere aprobar la evaluación normativa para habilitar la descarga.'
             : 'Formato institucional listo para descarga y llenado.'}
@@ -146,7 +146,7 @@ export function ResourceCard({
 
       {/* Botones */}
       <div className="flex items-center justify-between gap-2 pt-2.5 border-t border-white/10">
-        <span className="text-[10px] text-[#C4C4C4] font-mono uppercase">
+        <span className="text-[10px] text-ink-muted font-mono uppercase">
           {resource.fileType}
         </span>
 
@@ -157,7 +157,7 @@ export function ResourceCard({
               onClick={handleDelete}
               disabled={isDeleting}
               title="Eliminar plantilla"
-              className="p-1 rounded-lg text-[#C4C4C4] hover:text-rose-400 hover:bg-white/10 transition-colors cursor-pointer"
+              className="p-1 rounded-lg text-ink-muted hover:text-rose-400 hover:bg-white/10 transition-colors cursor-pointer"
             >
               <Trash2 className="w-3.5 h-3.5" />
             </button>

@@ -90,7 +90,6 @@ export class ResourcesService {
     resourceId: string,
     userId: string,
     permissions: string[] = [],
-    roleKey = '',
   ): Promise<DownloadFileInfo> {
     const resource = await this.resourceRepository.findOne({
       where: { id: resourceId },
@@ -102,12 +101,9 @@ export class ResourcesService {
 
     // Si el recurso está condicionado a la aprobación del examen
     if (resource.isLockedUntilTestPass) {
-      const isTeacherOrAdmin =
-        permissions.includes(Permission.RESOURCE_MANAGE) ||
-        roleKey === 'INGENIERO' ||
-        roleKey === 'SUPERADMIN';
+      const canManageResources = permissions.includes(Permission.RESOURCE_MANAGE);
 
-      if (!isTeacherOrAdmin) {
+      if (!canManageResources) {
         const enrollment = await this.enrollmentRepository.findOne({
           where: {
             workspaceId: resource.workspaceId,

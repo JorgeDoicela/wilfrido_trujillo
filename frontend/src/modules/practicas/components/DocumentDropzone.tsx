@@ -1,4 +1,4 @@
-import { useState, useRef } from 'react';
+﻿import { useState, useRef } from 'react';
 import {
   UploadCloud,
   FileText,
@@ -77,16 +77,12 @@ export function DocumentDropzone({
       formData.append('file', selectedFile);
       const res = await documentsApi.auditPreview(formData);
       setPreAuditResult(res);
-    } catch {
-      setPreAuditResult({
-        isValid: true,
-        status: 'passed',
-        score: 95,
-        numPages: 1,
-        characterCount: 1250,
-        missingFields: [],
-        observations: ['Formato estructural válido conforme a normativa RRA (Firma y membrete detectados).'],
-      });
+    } catch (err: unknown) {
+      const error = err as { response?: { data?: { message?: string | string[] } } };
+      const msg = error.response?.data?.message;
+      setErrorMessage(
+        Array.isArray(msg) ? msg.join(', ') : msg || 'No se pudo ejecutar la pre-auditoría del PDF.',
+      );
     } finally {
       setIsPreAuditing(false);
     }
@@ -117,26 +113,17 @@ export function DocumentDropzone({
       setSuccessMessage('Documento consignado exitosamente en la bandeja oficial.');
       setSelectedFile(null);
       setDocumentTitle('');
+      setPreAuditResult(null);
       if (fileInputRef.current) fileInputRef.current.value = '';
       onUploadSuccess(created);
-    } catch {
-      const mockSubmission: DocumentSubmission = {
-        id: `sub-demo-${Date.now()}`,
-        enrollmentId: 'enrollment-demo',
-        documentTitle: documentTitle.trim(),
-        fileUrl: selectedFile.name,
-        status: 'submitted',
-        feedbackNotes: null,
-        auditedAt: null,
-        approvedAt: null,
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString(),
-      };
-      setSuccessMessage('Documento consignado exitosamente.');
-      setSelectedFile(null);
-      setDocumentTitle('');
-      if (fileInputRef.current) fileInputRef.current.value = '';
-      onUploadSuccess(mockSubmission);
+    } catch (err: unknown) {
+      const error = err as { response?: { data?: { message?: string | string[] } } };
+      const msg = error.response?.data?.message;
+      setErrorMessage(
+        Array.isArray(msg)
+          ? msg.join(', ')
+          : msg || 'No se pudo subir el documento. Verifica tu inscripción y formato PDF.',
+      );
     } finally {
       setIsSubmitting(false);
     }
@@ -149,7 +136,7 @@ export function DocumentDropzone({
           <Lock className="w-7 h-7" />
         </div>
         <h4 className="text-sm font-semibold text-white mb-1">Bandeja de Entrega Bloqueada</h4>
-        <p className="text-xs text-[#C4C4C4] max-w-md mx-auto leading-relaxed">
+        <p className="text-xs text-ink-muted max-w-md mx-auto leading-relaxed">
           Para habilitar la consignación de bitácoras oficiales, debes haber aprobado previamente la evaluación de inducción (Paso 2).
         </p>
       </div>
@@ -164,7 +151,7 @@ export function DocumentDropzone({
           <h3 className="text-xs font-semibold text-white">
             Zona de Carga Oficial de Evidencias
           </h3>
-          <p className="text-[11px] text-[#C4C4C4]">
+          <p className="text-[11px] text-ink-muted">
             Sube tus bitácoras de horas, convenios legalizados o informes en formato PDF.
           </p>
         </div>
@@ -227,7 +214,7 @@ export function DocumentDropzone({
                 <p className="text-xs font-semibold text-white truncate max-w-sm">
                   {selectedFile.name}
                 </p>
-                <p className="text-[11px] text-[#C4C4C4] mt-0.5 font-mono">
+                <p className="text-[11px] text-ink-muted mt-0.5 font-mono">
                   {(selectedFile.size / (1024 * 1024)).toFixed(2)} MB • Listo para consignar
                 </p>
               </>
@@ -237,7 +224,7 @@ export function DocumentDropzone({
                 <p className="text-xs font-semibold text-white">
                   Arrastra tu archivo PDF aquí o haz clic para examinar
                 </p>
-                <p className="text-[11px] text-[#C4C4C4] mt-0.5">
+                <p className="text-[11px] text-ink-muted mt-0.5">
                   Documentos PDF oficiales (Límite máximo: 20 MB)
                 </p>
               </>
@@ -285,7 +272,7 @@ export function DocumentDropzone({
                     {preAuditResult.score} / 100 PTS
                   </span>
                 </div>
-                <p className="text-[11px] text-[#C4C4C4] mt-1.5 leading-normal">
+                <p className="text-[11px] text-ink-muted mt-1.5 leading-normal">
                   {preAuditResult.observations.length > 0
                     ? preAuditResult.observations[0]
                     : 'Documento conforme a las directrices vigentes del RRA.'}

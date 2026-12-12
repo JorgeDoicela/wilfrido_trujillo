@@ -6,6 +6,11 @@ import type {
 } from '@/shared/types/workspace.types';
 
 export const workspacesApi = {
+  async getPublicActive(): Promise<Workspace[]> {
+    const response = await api.get<Workspace[]>('/workspaces/public');
+    return response.data;
+  },
+
   async getAll(): Promise<Workspace[]> {
     const response = await api.get<Workspace[]>('/workspaces');
     return response.data;

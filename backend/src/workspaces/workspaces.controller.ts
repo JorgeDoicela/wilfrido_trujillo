@@ -29,11 +29,17 @@ interface AuthenticatedRequest extends Express.Request {
 }
 
 @Controller('workspaces')
-@UseGuards(JwtAuthGuard, PermissionsGuard)
 export class WorkspacesController {
   constructor(private readonly workspacesService: WorkspacesService) {}
 
+  @Get('public')
+  @HttpCode(HttpStatus.OK)
+  async findPublicActive() {
+    return this.workspacesService.findActivePublic();
+  }
+
   @Post()
+  @UseGuards(JwtAuthGuard, PermissionsGuard)
   @RequirePermissions(Permission.WORKSPACE_CREATE)
   @HttpCode(HttpStatus.CREATED)
   async create(@Body() createWorkspaceDto: CreateWorkspaceDto) {
@@ -41,30 +47,35 @@ export class WorkspacesController {
   }
 
   @Get()
+  @UseGuards(JwtAuthGuard, PermissionsGuard)
   @HttpCode(HttpStatus.OK)
   async findAll() {
     return this.workspacesService.findAll();
   }
 
   @Get('my-workspaces')
+  @UseGuards(JwtAuthGuard, PermissionsGuard)
   @HttpCode(HttpStatus.OK)
   async getMyWorkspaces(@Request() req: AuthenticatedRequest) {
     return this.workspacesService.getUserEnrollments(req.user.id);
   }
 
   @Get('code/:code')
+  @UseGuards(JwtAuthGuard, PermissionsGuard)
   @HttpCode(HttpStatus.OK)
   async findByCode(@Param('code') code: string) {
     return this.workspacesService.findByAccessCode(code);
   }
 
   @Get(':id')
+  @UseGuards(JwtAuthGuard, PermissionsGuard)
   @HttpCode(HttpStatus.OK)
   async findOne(@Param('id') id: string) {
     return this.workspacesService.findOne(id);
   }
 
   @Post('join/:code')
+  @UseGuards(JwtAuthGuard, PermissionsGuard)
   @HttpCode(HttpStatus.OK)
   async joinByCode(
     @Param('code') code: string,
@@ -74,6 +85,7 @@ export class WorkspacesController {
   }
 
   @Post(':workspaceId/induction/complete')
+  @UseGuards(JwtAuthGuard, PermissionsGuard)
   @HttpCode(HttpStatus.OK)
   async completeInduction(
     @Param('workspaceId') workspaceId: string,
@@ -83,6 +95,7 @@ export class WorkspacesController {
   }
 
   @Get(':workspaceId/induction/status')
+  @UseGuards(JwtAuthGuard, PermissionsGuard)
   @HttpCode(HttpStatus.OK)
   async getInductionStatus(
     @Param('workspaceId') workspaceId: string,
@@ -92,6 +105,7 @@ export class WorkspacesController {
   }
 
   @Patch(':id')
+  @UseGuards(JwtAuthGuard, PermissionsGuard)
   @RequirePermissions(Permission.WORKSPACE_UPDATE)
   @HttpCode(HttpStatus.OK)
   async update(

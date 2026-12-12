@@ -5,9 +5,11 @@ import {
   Param,
   Body,
   UseGuards,
+  Response,
   HttpCode,
   HttpStatus,
 } from '@nestjs/common';
+import type { Response as ExpressResponse } from 'express';
 import { EventsService } from './events.service.js';
 import { CreateEventFeedbackDto } from './dto/create-event-feedback.dto.js';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.js';
@@ -26,6 +28,31 @@ export class EventsController {
     return this.eventsService.getPublicEventByCode(code);
   }
 
+  // Código QR real en PNG para proyectar o compartir
+  @Get('public/:code/qr')
+  async getPublicEventQr(
+    @Param('code') code: string,
+    @Response() res: ExpressResponse,
+  ) {
+    const buffer = await this.eventsService.generateEventQrPng(code);
+    res.setHeader('Content-Type', 'image/png');
+    res.setHeader('Cache-Control', 'public, max-age=3600');
+    return res.send(buffer);
+  }
+
+  // Descarga pública de recursos no bloqueados de un evento activo
+  @Get('public/:code/resources/:resourceId/download')
+  async downloadPublicResource(
+    @Param('code') code: string,
+    @Param('resourceId') resourceId: string,
+    @Response() res: ExpressResponse,
+  ) {
+    const info = await this.eventsService.getPublicResourceDownloadInfo(code, resourceId);
+    res.setHeader('Content-Type', info.mimeType);
+    res.setHeader('Content-Disposition', `attachment; filename="${info.filename}"`);
+    return res.download(info.filePath, info.filename);
+  }
+
   // Envío público de encuesta rápida de satisfacción
   @Post('public/:code/feedback')
   @HttpCode(HttpStatus.CREATED)
@@ -36,7 +63,7 @@ export class EventsController {
     return this.eventsService.submitFeedback(code, dto);
   }
 
-  // Resumen de satisfacción protegido para el Ingeniero
+  // Resumen de satisfacción protegido
   @Get(':workspaceId/feedback-summary')
   @UseGuards(JwtAuthGuard, PermissionsGuard)
   @RequirePermissions(Permission.WORKSPACE_READ)

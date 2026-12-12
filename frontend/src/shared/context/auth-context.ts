@@ -15,7 +15,6 @@ export interface AuthContextType {
     roleKey?: string;
   }) => Promise<User>;
   logout: () => void;
-  setUserDirectlyForDemo: (mockUser: User | null) => void;
 }
 
 export const AuthContext = createContext<AuthContextType | undefined>(undefined);

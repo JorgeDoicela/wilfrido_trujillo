@@ -101,7 +101,6 @@ export class ResourcesController {
       id,
       req.user.id,
       req.user.permissions,
-      req.user.roleKey,
     );
 
     res.setHeader('Content-Type', info.mimeType);

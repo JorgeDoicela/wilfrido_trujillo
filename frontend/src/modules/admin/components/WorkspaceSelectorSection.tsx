@@ -1,4 +1,4 @@
-import React from 'react';
+﻿import React from 'react';
 import { FolderOpen, Plus } from 'lucide-react';
 import { JoinWorkspaceCard } from '@/shared/components/JoinWorkspaceCard';
 import { WorkspaceCard } from './WorkspaceCard';
@@ -50,11 +50,11 @@ export const WorkspaceSelectorSection: React.FC<WorkspaceSelectorSectionProps> =
         {/* Listado de Espacios */}
         <div className="lg:col-span-2 flex flex-col gap-3">
           {isLoading ? (
-            <div className="p-8 text-center text-xs text-[#C4C4C4]">
+            <div className="p-8 text-center text-xs text-ink-muted">
               Cargando espacios de trabajo oficiales...
             </div>
           ) : workspaces.length === 0 ? (
-            <div className="p-6 text-center text-xs text-[#C4C4C4] bg-white/[0.04] rounded-xl border border-white/10 backdrop-blur-md">
+            <div className="p-6 text-center text-xs text-ink-muted bg-white/[0.04] rounded-xl border border-white/10 backdrop-blur-md">
               No hay espacios registrados actualmente.
             </div>
           ) : (

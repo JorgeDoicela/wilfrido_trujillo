@@ -69,11 +69,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(null);
   };
 
-  // Método auxiliar para testing y demostraciones en UI
-  const setUserDirectlyForDemo = (mockUser: User | null) => {
-    setUser(mockUser);
-  };
-
   return (
     <AuthContext.Provider
       value={{
@@ -84,7 +79,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         login,
         register,
         logout,
-        setUserDirectlyForDemo,
       }}
     >
       {children}

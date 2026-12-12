@@ -1,4 +1,4 @@
-import { useState } from 'react';
+﻿import { useState } from 'react';
 import { KeyRound, ArrowRight, CheckCircle2, AlertCircle } from 'lucide-react';
 import { workspacesApi } from '@/shared/api/workspaces.api';
 import type { WorkspaceEnrollment, Workspace } from '@/shared/types/workspace.types';
@@ -64,7 +64,7 @@ export function JoinWorkspaceCard({ onJoinSuccess }: JoinWorkspaceCardProps) {
           <KeyRound className="w-5 h-5 text-white flex-shrink-0" />
           <div>
             <h4 className="text-xs font-semibold text-white">Unirse con Código</h4>
-            <p className="text-[11px] text-[#C4C4C4]">
+            <p className="text-[11px] text-ink-muted">
               Clave de acceso institucional (ej. PRAC-2026)
             </p>
           </div>

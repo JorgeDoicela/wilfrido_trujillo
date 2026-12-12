@@ -7,6 +7,7 @@ export interface Workspace {
   type: WorkspaceType;
   isActive: boolean;
   accessCode: string;
+  inductionVideoUrl?: string | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -21,6 +22,7 @@ export interface WorkspaceEnrollment {
   status: 'active' | 'completed' | 'dropped';
   workspace?: Workspace;
   createdAt: string;
+  updatedAt?: string;
 }
 
 export interface CreateWorkspacePayload {

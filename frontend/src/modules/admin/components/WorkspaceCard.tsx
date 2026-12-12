@@ -1,4 +1,4 @@
-import { useState } from 'react';
+﻿import { useState } from 'react';
 import { Copy, Check, GraduationCap, BookOpen, Calendar, ArrowRight } from 'lucide-react';
 import type { Workspace } from '@/shared/types/workspace.types';
 
@@ -45,13 +45,13 @@ export function WorkspaceCard({ workspace, onEnter }: WorkspaceCardProps) {
     <div className="glass-card glass-card-hover p-4 flex flex-col justify-between group">
       <div>
         <div className="flex items-center justify-between gap-2 mb-2.5">
-          <div className="flex items-center gap-1.5 text-xs font-medium text-[#C4C4C4]">
+          <div className="flex items-center gap-1.5 text-xs font-medium text-ink-muted">
             {badge.icon}
             <span>{badge.label}</span>
           </div>
           <div className="flex items-center gap-1.5 text-xs font-medium">
             <span className={`w-1.5 h-1.5 rounded-full ${workspace.isActive ? 'bg-emerald-400' : 'bg-white/30'}`} />
-            <span className={workspace.isActive ? 'text-emerald-300' : 'text-[#C4C4C4]'}>
+            <span className={workspace.isActive ? 'text-emerald-300' : 'text-ink-muted'}>
               {workspace.isActive ? 'Activo' : 'Archivado'}
             </span>
           </div>
@@ -60,14 +60,14 @@ export function WorkspaceCard({ workspace, onEnter }: WorkspaceCardProps) {
         <h4 className="text-sm font-semibold text-white tracking-tight mb-1 group-hover:text-white transition-colors">
           {workspace.title}
         </h4>
-        <p className="text-xs text-[#C4C4C4] line-clamp-2 leading-relaxed mb-3">
+        <p className="text-xs text-ink-muted line-clamp-2 leading-relaxed mb-3">
           {workspace.description || 'Sin descripción adicional.'}
         </p>
       </div>
 
       <div className="pt-2.5 border-t border-white/10 flex items-center justify-between gap-2">
         <div className="flex items-center gap-1.5">
-          <span className="text-[11px] text-[#C4C4C4]">Código:</span>
+          <span className="text-[11px] text-ink-muted">Código:</span>
           <span className="text-xs font-mono font-semibold text-white">
             {workspace.accessCode}
           </span>
@@ -75,7 +75,7 @@ export function WorkspaceCard({ workspace, onEnter }: WorkspaceCardProps) {
             type="button"
             onClick={copyCode}
             title="Copiar código de acceso"
-            className="p-1 rounded-md text-[#C4C4C4] hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+            className="p-1 rounded-md text-ink-muted hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
           >
             {copied ? (
               <Check className="w-3 h-3 text-emerald-300" />

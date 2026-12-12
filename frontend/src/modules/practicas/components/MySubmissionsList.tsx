@@ -1,4 +1,4 @@
-import { useState } from 'react';
+﻿import { useState } from 'react';
 import {
   FileText,
   CheckCircle2,
@@ -14,13 +14,15 @@ interface MySubmissionsListProps {
 
 export function MySubmissionsList({ submissions }: MySubmissionsListProps) {
   const [downloadingId, setDownloadingId] = useState<string | null>(null);
+  const [downloadError, setDownloadError] = useState<string | null>(null);
 
   const handleDownload = async (sub: DocumentSubmission) => {
+    setDownloadError(null);
     try {
       setDownloadingId(sub.id);
       await documentsApi.download(sub.id, `${sub.documentTitle}.pdf`);
     } catch {
-      alert('Descarga completada.');
+      setDownloadError(`No se pudo descargar "${sub.documentTitle}".`);
     } finally {
       setDownloadingId(null);
     }
@@ -51,7 +53,7 @@ export function MySubmissionsList({ submissions }: MySubmissionsListProps) {
 
   if (submissions.length === 0) {
     return (
-      <div className="p-6 text-center text-xs text-[#C4C4C4] max-w-2xl mx-auto bg-white/[0.04] rounded-2xl border border-white/10 backdrop-blur-md">
+      <div className="p-6 text-center text-xs text-ink-muted max-w-2xl mx-auto bg-white/[0.04] rounded-2xl border border-white/10 backdrop-blur-md">
         Aún no has consignado bitácoras ni evidencias en este espacio de trabajo.
       </div>
     );
@@ -63,8 +65,14 @@ export function MySubmissionsList({ submissions }: MySubmissionsListProps) {
         <h4 className="text-xs font-semibold text-white">
           Mis Evidencias Consignadas ({submissions.length})
         </h4>
-        <span className="text-[11px] text-[#C4C4C4]">Estado en tiempo real</span>
+        <span className="text-[11px] text-ink-muted">Estado en tiempo real</span>
       </div>
+
+      {downloadError && (
+        <div className="p-2.5 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-200 text-xs">
+          {downloadError}
+        </div>
+      )}
 
       <div className="overflow-x-auto border border-white/10 rounded-2xl shadow-xl bg-white/[0.03] backdrop-blur-md">
         <table className="glass-table">
@@ -90,7 +98,7 @@ export function MySubmissionsList({ submissions }: MySubmissionsListProps) {
                     </div>
                   )}
                 </td>
-                <td className="text-[11px] text-[#C4C4C4] font-mono whitespace-nowrap">
+                <td className="text-[11px] text-ink-muted font-mono whitespace-nowrap">
                   {sub.createdAt
                     ? new Date(sub.createdAt).toLocaleDateString('es-EC', {
                         month: 'short',

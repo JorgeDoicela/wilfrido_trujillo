@@ -1,4 +1,4 @@
-import React from 'react';
+﻿import React from 'react';
 import {
   Home,
   FileText,
@@ -79,7 +79,7 @@ export const M365WaffleMenu: React.FC<M365WaffleMenuProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="text-[#C4C4C4] hover:text-white p-1 rounded-lg hover:bg-white/10 transition-colors cursor-pointer"
+            className="text-ink-muted hover:text-white p-1 rounded-lg hover:bg-white/10 transition-colors cursor-pointer"
           >
             <X className="w-3.5 h-3.5" />
           </button>
@@ -108,7 +108,7 @@ export const M365WaffleMenu: React.FC<M365WaffleMenuProps> = ({
                 <span className="text-xs font-semibold text-white group-hover:text-white leading-tight">
                   {app.name}
                 </span>
-                <span className="text-[10px] text-[#C4C4C4] leading-tight mt-0.5 line-clamp-1">
+                <span className="text-[10px] text-ink-muted leading-tight mt-0.5 line-clamp-1">
                   {app.desc}
                 </span>
               </button>
@@ -116,7 +116,7 @@ export const M365WaffleMenu: React.FC<M365WaffleMenuProps> = ({
           })}
         </div>
 
-        <div className="mt-3 pt-2.5 border-t border-white/10 text-[11px] text-[#C4C4C4] font-medium flex items-center justify-between px-1">
+        <div className="mt-3 pt-2.5 border-t border-white/10 text-[11px] text-ink-muted font-medium flex items-center justify-between px-1">
           <span>Wilfrido Trujillo</span>
           <span className="text-white/60 font-mono">v2.0</span>
         </div>

@@ -107,9 +107,34 @@ export class CertificatesService {
     });
   }
 
+  async findAll(): Promise<Certificate[]> {
+    return this.certificateRepository.find({
+      relations: { workspace: true },
+      order: { issuedAt: 'DESC' },
+    });
+  }
+
+  async findByRecipient(email: string, identification?: string): Promise<Certificate[]> {
+    const where: Array<{ recipientEmail?: string; recipientIdentification?: string }> = [];
+    if (email) {
+      where.push({ recipientEmail: email.trim().toLowerCase() });
+    }
+    if (identification) {
+      where.push({ recipientIdentification: identification.trim() });
+    }
+    if (where.length === 0) return [];
+
+    return this.certificateRepository.find({
+      where,
+      relations: { workspace: true },
+      order: { issuedAt: 'DESC' },
+    });
+  }
+
   async findByWorkspace(workspaceId: string): Promise<Certificate[]> {
     return this.certificateRepository.find({
       where: { workspaceId },
+      relations: { workspace: true },
       order: { issuedAt: 'DESC' },
     });
   }
@@ -145,16 +170,17 @@ export class CertificatesService {
     };
   }
 
-  async getDownloadInfo(id: string): Promise<CertificateDownloadInfo> {
+  async getDownloadInfo(idOrHash: string): Promise<CertificateDownloadInfo> {
+    const trimmed = idOrHash.trim();
     const cert = await this.certificateRepository.findOne({
-      where: { id },
+      where: [{ id: trimmed }, { verificationHash: trimmed.toUpperCase() }],
       relations: {
         workspace: true,
       },
     });
 
     if (!cert) {
-      throw new NotFoundException(`Certificado con ID "${id}" no encontrado.`);
+      throw new NotFoundException(`Certificado con código "${trimmed}" no encontrado.`);
     }
 
     let filePath = cert.pdfPath ? path.resolve(this.uploadDir, path.basename(cert.pdfPath)) : '';

@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+﻿import { useState, useEffect, useRef } from 'react';
 import {
   Clock,
   XCircle,
@@ -14,6 +14,7 @@ import type { Test, TestResult } from '@/shared/types/test.types';
 interface QuestionnaireTestProps {
   test: Test;
   inductionWatched: boolean;
+  initialResult?: TestResult | null;
   onTestPassed?: (result: TestResult) => void;
   onProceedToResources?: () => void;
 }
@@ -21,6 +22,7 @@ interface QuestionnaireTestProps {
 export function QuestionnaireTest({
   test,
   inductionWatched,
+  initialResult = null,
   onTestPassed,
   onProceedToResources,
 }: QuestionnaireTestProps) {
@@ -32,6 +34,8 @@ export function QuestionnaireTest({
   const [timeLeft, setTimeLeft] = useState<number | null>(
     test.timeLimitMinutes ? test.timeLimitMinutes * 60 : null,
   );
+
+  const activeResult = result ?? initialResult;
 
   const handleSubmitTest = async () => {
     const answeredCount = Object.keys(selectedAnswers).length;
@@ -52,30 +56,14 @@ export function QuestionnaireTest({
       if (res.passed && onTestPassed) {
         onTestPassed(res);
       }
-    } catch {
-      let correct = 0;
-      test.questions.forEach((q) => {
-        if (selectedAnswers[q.id] === q.correctOptionIndex) {
-          correct++;
-        }
-      });
-      const score = Math.round((correct / test.questions.length) * 10 * 10) / 10;
-      const passed = score >= test.passingScore;
-
-      const fallbackResult: TestResult = {
-        attemptId: 'demo-test-attempt',
-        scoreObtained: score,
-        passingScore: test.passingScore,
-        passed,
-        correctCount: correct,
-        totalQuestions: test.questions.length,
-        completedAt: new Date().toISOString(),
-      };
-
-      setResult(fallbackResult);
-      if (passed && onTestPassed) {
-        onTestPassed(fallbackResult);
-      }
+    } catch (err: unknown) {
+      const error = err as { response?: { data?: { message?: string | string[] } } };
+      const msg = error.response?.data?.message;
+      setErrorMessage(
+        Array.isArray(msg)
+          ? msg.join(', ')
+          : msg || 'No se pudo enviar la evaluación al servidor. Verifica tu inscripción e intenta nuevamente.',
+      );
     } finally {
       setIsSubmitting(false);
     }
@@ -87,7 +75,7 @@ export function QuestionnaireTest({
   });
 
   useEffect(() => {
-    if (timeLeft === null || result !== null) return;
+    if (timeLeft === null || activeResult !== null) return;
 
     if (timeLeft <= 0) {
       const timeoutId = setTimeout(() => {
@@ -101,7 +89,7 @@ export function QuestionnaireTest({
     }, 1000);
 
     return () => clearInterval(timer);
-  }, [timeLeft, result]);
+  }, [timeLeft, activeResult]);
 
   const handleSelectOption = (questionId: string, optionIndex: number) => {
     setSelectedAnswers((prev) => ({
@@ -144,7 +132,7 @@ export function QuestionnaireTest({
           <Lock className="w-7 h-7" />
         </div>
         <h3 className="text-sm font-semibold text-white mb-1">Evaluación Normativa Bloqueada</h3>
-        <p className="text-xs text-[#C4C4C4] max-w-md mx-auto leading-relaxed">
+        <p className="text-xs text-ink-muted max-w-md mx-auto leading-relaxed">
           Para rendir este examen es obligatorio haber visto el video de inducción al 100%. Completa la visualización previa en el reproductor.
         </p>
       </div>
@@ -152,58 +140,58 @@ export function QuestionnaireTest({
   }
 
   // Pantalla de Resultados Glassmorphism
-  if (result) {
+  if (activeResult) {
     return (
       <div className="p-6 max-w-2xl mx-auto glass-card rounded-2xl shadow-xl">
         <div className="text-center mb-5">
           <div
             className={`flex items-center justify-center mx-auto mb-3 ${
-              result.passed ? 'text-emerald-400' : 'text-rose-400'
+              activeResult.passed ? 'text-emerald-400' : 'text-rose-400'
             }`}
           >
-            {result.passed ? <Award className="w-9 h-9" /> : <XCircle className="w-9 h-9" />}
+            {activeResult.passed ? <Award className="w-9 h-9" /> : <XCircle className="w-9 h-9" />}
           </div>
 
           <span
             className={`ui-badge ${
-              result.passed ? 'ui-badge-success' : 'ui-badge-danger'
+              activeResult.passed ? 'ui-badge-success' : 'ui-badge-danger'
             } text-xs mb-2`}
           >
-            {result.passed ? 'Evaluación Aprobada' : 'Evaluación Reprobada'}
+            {activeResult.passed ? 'Evaluación Aprobada' : 'Evaluación Reprobada'}
           </span>
 
           <h3 className="text-xl font-semibold text-white tracking-tight">
-            Calificación: {result.scoreObtained.toFixed(1)} / 10
+            Calificación: {activeResult.scoreObtained.toFixed(1)} / 10
           </h3>
 
-          <p className="text-xs text-[#C4C4C4] mt-0.5">
-            Nota mínima requerida por el RRA: <strong className="text-white">{result.passingScore} / 10</strong>
+          <p className="text-xs text-ink-muted mt-0.5">
+            Nota mínima requerida por el RRA: <strong className="text-white">{activeResult.passingScore} / 10</strong>
           </p>
         </div>
 
         {/* Resumen métrico */}
         <div className="grid grid-cols-2 gap-3 max-w-sm mx-auto mb-6">
           <div className="bg-white/[0.04] p-3 rounded-xl border border-white/10 text-center backdrop-blur-sm">
-            <span className="text-[11px] text-[#C4C4C4] block mb-0.5 font-medium">Preguntas Correctas</span>
+            <span className="text-[11px] text-ink-muted block mb-0.5 font-medium">Preguntas Correctas</span>
             <span className="text-lg font-semibold text-white">
-              {result.correctCount} / {result.totalQuestions}
+              {activeResult.correctCount} / {activeResult.totalQuestions}
             </span>
           </div>
           <div className="bg-white/[0.04] p-3 rounded-xl border border-white/10 text-center backdrop-blur-sm">
-            <span className="text-[11px] text-[#C4C4C4] block mb-0.5 font-medium">Porcentaje</span>
+            <span className="text-[11px] text-ink-muted block mb-0.5 font-medium">Porcentaje</span>
             <span
               className={`text-lg font-semibold ${
-                result.passed ? 'text-emerald-400' : 'text-rose-400'
+                activeResult.passed ? 'text-emerald-400' : 'text-rose-400'
               }`}
             >
-              {Math.round((result.scoreObtained / 10) * 100)}%
+              {Math.round((activeResult.scoreObtained / 10) * 100)}%
             </span>
           </div>
         </div>
 
         {/* Acciones */}
         <div className="flex items-center justify-center gap-3">
-          {!result.passed && (
+          {!activeResult.passed && (
             <button
               type="button"
               onClick={handleReset}
@@ -213,7 +201,7 @@ export function QuestionnaireTest({
             </button>
           )}
 
-          {result.passed && onProceedToResources && (
+          {activeResult.passed && onProceedToResources && (
             <button
               type="button"
               onClick={onProceedToResources}
@@ -253,7 +241,7 @@ export function QuestionnaireTest({
 
       {/* Progreso */}
       <div>
-        <div className="flex items-center justify-between text-xs text-[#C4C4C4] mb-1 font-medium">
+        <div className="flex items-center justify-between text-xs text-ink-muted mb-1 font-medium">
           <span>
             Pregunta {currentQuestionIndex + 1} de {test.questions.length}
           </span>
@@ -302,14 +290,14 @@ export function QuestionnaireTest({
                   className={`w-full text-left p-3.5 rounded-2xl border text-xs transition-all flex items-center gap-3 cursor-pointer backdrop-blur-md ${
                     isSelected
                       ? 'bg-gradient-to-r from-white/25 to-white/10 border-white/50 border-t-white/80 text-white font-semibold shadow-[0_6px_20px_rgba(0,0,0,0.35),inset_0_1px_1px_rgba(255,255,255,0.7)]'
-                      : 'bg-white/[0.04] border-white/15 hover:bg-white/[0.09] hover:border-white/25 text-[#F0F0F3]'
+                      : 'bg-white/[0.04] border-white/15 hover:bg-white/[0.09] hover:border-white/25 text-ink-primary'
                   }`}
                 >
                   <span
                     className={`h-5 w-5 rounded-full border flex items-center justify-center font-semibold text-[11px] ${
                       isSelected
-                        ? 'border-white bg-white text-[#1C2451]'
-                        : 'border-white/20 text-[#C4C4C4]'
+                        ? 'border-white bg-white text-surface-noir'
+                        : 'border-white/20 text-ink-muted'
                     }`}
                   >
                     {optionLetter}

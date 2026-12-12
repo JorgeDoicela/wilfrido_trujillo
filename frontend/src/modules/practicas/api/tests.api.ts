@@ -12,6 +12,15 @@ export const testsApi = {
     return response.data;
   },
 
+  async getMyAttempts(
+    testId: string,
+  ): Promise<Array<{ id: string; scoreObtained: number; passed: boolean; completedAt: string }>> {
+    const response = await api.get<
+      Array<{ id: string; scoreObtained: number; passed: boolean; completedAt: string }>
+    >(`/tests/${testId}/my-attempts`);
+    return response.data;
+  },
+
   async create(payload: CreateTestPayload): Promise<Test> {
     const response = await api.post<Test>('/tests', payload);
     return response.data;

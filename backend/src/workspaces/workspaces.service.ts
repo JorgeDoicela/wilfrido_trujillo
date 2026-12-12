@@ -100,6 +100,13 @@ export class WorkspacesService implements OnApplicationBootstrap {
     });
   }
 
+  async findActivePublic(): Promise<Workspace[]> {
+    return this.workspaceRepository.find({
+      where: { isActive: true },
+      order: { createdAt: 'DESC' },
+    });
+  }
+
   async findOne(id: string): Promise<Workspace> {
     const workspace = await this.workspaceRepository.findOne({
       where: { id },

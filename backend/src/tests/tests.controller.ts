@@ -45,10 +45,7 @@ export class TestsController {
     @Param('workspaceId') workspaceId: string,
     @Request() req: AuthenticatedRequest,
   ) {
-    const isTeacher =
-      req.user.permissions?.includes(Permission.TEST_MANAGE) ||
-      req.user.roleKey === 'INGENIERO' ||
-      req.user.roleKey === 'SUPERADMIN';
+    const isTeacher = Boolean(req.user.permissions?.includes(Permission.TEST_MANAGE));
 
     return this.testsService.findByWorkspace(workspaceId, isTeacher);
   }

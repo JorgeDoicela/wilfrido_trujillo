@@ -58,10 +58,7 @@ export const LandingSpacesCarousel: React.FC<LandingSpacesCarouselProps> = ({
         title: 'Registro Oficial de Certificados',
         subtitle: 'Consulta pública e inmediata de acreditaciones emitidas.',
         image: '/images/landing/scene-certificados.jpg',
-        onAction: () =>
-          onVerifyCertificate(
-            'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855',
-          ),
+        onAction: () => onVerifyCertificate('WT-2026-CONF-8A4F'),
       },
       {
         id: 'portal-espacios',

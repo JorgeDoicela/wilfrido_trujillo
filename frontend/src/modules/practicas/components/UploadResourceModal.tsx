@@ -1,4 +1,4 @@
-import { useState, useRef } from 'react';
+﻿import { useState, useRef } from 'react';
 import { Upload, FileText, AlertCircle, Lock } from 'lucide-react';
 import { resourcesApi } from '../api/resources.api';
 import {
@@ -95,7 +95,7 @@ export function UploadResourceModal({
         </div>
         <div>
           <ModalTitle>Subir Plantilla Oficial</ModalTitle>
-          <p className="text-xs text-[#C4C4C4] font-normal">Espacio: {workspaceTitle}</p>
+          <p className="text-xs text-ink-muted font-normal">Espacio: {workspaceTitle}</p>
         </div>
       </ModalHeader>
 
@@ -131,7 +131,7 @@ export function UploadResourceModal({
                   className={`py-2 px-3 rounded-xl text-xs font-semibold border transition-all cursor-pointer text-center ${
                     fileType === t.id
                       ? 'bg-white/20 border-white/40 text-white shadow-xs'
-                      : 'bg-white/[0.03] border-white/10 text-[#C4C4C4] hover:text-white hover:bg-white/[0.07]'
+                      : 'bg-white/[0.03] border-white/10 text-ink-muted hover:text-white hover:bg-white/[0.07]'
                   }`}
                 >
                   {t.label}
@@ -163,7 +163,7 @@ export function UploadResourceModal({
                   <p className="text-xs font-medium text-white">
                     Haz clic para seleccionar el archivo local
                   </p>
-                  <p className="text-[11px] text-[#C4C4C4] mt-0.5">
+                  <p className="text-[11px] text-ink-muted mt-0.5">
                     Admite PDF, Word (.docx) o Excel (.xlsx) hasta 25MB
                   </p>
                 </>
@@ -178,7 +178,7 @@ export function UploadResourceModal({
                 <span className="text-xs font-semibold text-white block">
                   Bloquear descarga hasta aprobar examen
                 </span>
-                <span className="text-[11px] text-[#C4C4C4] block leading-relaxed">
+                <span className="text-[11px] text-ink-muted block leading-relaxed">
                   El alumno no podrá descargar esta plantilla hasta obtener la nota mínima en la evaluación de inducción.
                 </span>
               </div>

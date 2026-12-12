@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+﻿import React, { useState } from 'react';
 import {
   FileText,
   Search,
@@ -24,6 +24,7 @@ export const SubmissionsReviewTable: React.FC<SubmissionsReviewTableProps> = ({
   const [filterStatus, setFilterStatus] = useState<string>('all');
   const [search, setSearch] = useState<string>('');
   const [downloadingId, setDownloadingId] = useState<string | null>(null);
+  const [downloadError, setDownloadError] = useState<string | null>(null);
 
   const filteredSubmissions = submissions.filter((sub) => {
     const matchesFilter = filterStatus === 'all' || sub.status === filterStatus;
@@ -36,11 +37,12 @@ export const SubmissionsReviewTable: React.FC<SubmissionsReviewTableProps> = ({
   });
 
   const handleDownload = async (sub: DocumentSubmission) => {
+    setDownloadError(null);
     try {
       setDownloadingId(sub.id);
       await documentsApi.download(sub.id, `${sub.documentTitle}.pdf`);
     } catch {
-      window.open(sub.fileUrl, '_blank');
+      setDownloadError(`No se pudo descargar "${sub.documentTitle}".`);
     } finally {
       setDownloadingId(null);
     }
@@ -96,7 +98,7 @@ export const SubmissionsReviewTable: React.FC<SubmissionsReviewTableProps> = ({
               className={`px-3 py-2 text-xs font-medium border-b-2 -mb-[1px] transition-colors cursor-pointer ${
                 filterStatus === tab.id
                   ? 'border-white text-white font-semibold'
-                  : 'border-transparent text-[#C4C4C4] hover:text-white'
+                  : 'border-transparent text-ink-muted hover:text-white'
               }`}
             >
               {tab.label} <span className="text-[11px] text-white/50">({tab.count})</span>
@@ -106,7 +108,7 @@ export const SubmissionsReviewTable: React.FC<SubmissionsReviewTableProps> = ({
 
         {/* Input de Búsqueda Rápida */}
         <div className="relative w-full sm:w-64">
-          <Search className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-[#C4C4C4]" />
+          <Search className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-ink-muted" />
           <input
             type="text"
             placeholder="Buscar estudiante, cédula..."
@@ -117,14 +119,20 @@ export const SubmissionsReviewTable: React.FC<SubmissionsReviewTableProps> = ({
         </div>
       </div>
 
+      {downloadError && (
+        <div className="p-2.5 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-200 text-xs">
+          {downloadError}
+        </div>
+      )}
+
       {/* Tabla Oficial Glassmorphism */}
       <div className="overflow-x-auto border border-white/10 rounded-2xl shadow-xl bg-white/[0.03] backdrop-blur-md">
         {isLoading ? (
-          <div className="p-8 text-center text-xs text-[#C4C4C4]">
+          <div className="p-8 text-center text-xs text-ink-muted">
             Cargando bandeja de entregas oficiales...
           </div>
         ) : filteredSubmissions.length === 0 ? (
-          <div className="p-8 text-center text-xs text-[#C4C4C4]">
+          <div className="p-8 text-center text-xs text-ink-muted">
             No hay expedientes consignados con el criterio seleccionado.
           </div>
         ) : (
@@ -149,7 +157,7 @@ export const SubmissionsReviewTable: React.FC<SubmissionsReviewTableProps> = ({
                         EXP-{(idx + 1).toString().padStart(3, '0')}
                       </span>
                       {student?.identification && (
-                        <span className="block text-[10px] text-[#C4C4C4] font-mono mt-0.5">
+                        <span className="block text-[10px] text-ink-muted font-mono mt-0.5">
                           {student.identification}
                         </span>
                       )}
@@ -158,7 +166,7 @@ export const SubmissionsReviewTable: React.FC<SubmissionsReviewTableProps> = ({
                       <div className="font-semibold text-white">
                         {student ? student.fullName : 'Estudiante Registrado'}
                       </div>
-                      <div className="text-[11px] text-[#C4C4C4]">
+                      <div className="text-[11px] text-ink-muted">
                         {student?.email || 'alumno@instituto.edu.ec'}
                       </div>
                     </td>
@@ -173,7 +181,7 @@ export const SubmissionsReviewTable: React.FC<SubmissionsReviewTableProps> = ({
                         </div>
                       )}
                     </td>
-                    <td className="text-[11px] text-[#C4C4C4] font-mono whitespace-nowrap">
+                    <td className="text-[11px] text-ink-muted font-mono whitespace-nowrap">
                       {sub.createdAt
                         ? new Date(sub.createdAt).toLocaleDateString('es-EC', {
                             year: 'numeric',
